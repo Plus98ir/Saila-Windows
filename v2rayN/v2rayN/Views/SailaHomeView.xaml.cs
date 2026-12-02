@@ -104,6 +104,10 @@ public partial class SailaHomeView : UserControl
     // Saila: the server card shows the current server's ping under its name, like the Android home.
     private void ShowPing(int delay)
     {
+        // Look 3: the ping tile shows the same value.
+        txtTilePing.Text = delay > 0 ? $"{delay} ms" : delay < 0 ? "✕" : "-";
+        txtTilePing.Foreground = delay > 0 ? new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E))
+            : delay < 0 ? new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44)) : lblTilePing.Foreground;
         if (delay == 0)
         {
             txtServerPing.Visibility = Visibility.Collapsed;
@@ -182,6 +186,8 @@ public partial class SailaHomeView : UserControl
             }
 
             txtConnectionStatus.Text = ResUI.saila_connected;
+            txtOrbStatus.Text = ResUI.saila_connected;
+            txtOrbStatus.Foreground = new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E));
             iconShield.Foreground = new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E)); // Green
 
             iconPower.Visibility = Visibility.Collapsed;
@@ -193,6 +199,8 @@ public partial class SailaHomeView : UserControl
         {
             _connectedSince = null;
             txtConnectionStatus.Text = ResUI.saila_not_connected;
+            txtOrbStatus.Text = ResUI.saila_connect;
+            txtOrbStatus.Foreground = lblTilePing.Foreground;
             iconShield.Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
 
             iconPower.Visibility = Visibility.Visible;
@@ -300,8 +308,12 @@ public partial class SailaHomeView : UserControl
                 }
 
                 txtServerSubtitle.Text = subtitle;
-                var lastDelay = (await ProfileExManager.Instance.GetProfileExs())
-                    .FirstOrDefault(x => x.IndexId == server.IndexId)?.Delay ?? 0;
+                var profileExs = await ProfileExManager.Instance.GetProfileExs();
+                var lastDelay = profileExs.FirstOrDefault(x => x.IndexId == server.IndexId)?.Delay ?? 0;
+                // Look 3: "n servers working" under the status, from the last test.
+                var healthy = profileExs.Count(x => x.Delay > 0);
+                txtStatusLabel.Text = string.Format(ResUI.saila_healthy_count, healthy);
+                panelHealthy.Visibility = healthy > 0 ? Visibility.Visible : Visibility.Collapsed;
                 ShowPing(lastDelay);
                 _ = MeasurePingAsync(server);
             }
@@ -520,6 +532,19 @@ public partial class SailaHomeView : UserControl
 
         cardInfoStrip.Background = cardBg;
         cardInfoStrip.BorderBrush = cardBorder;
+
+        foreach (var tile in new[] { tilePing, panelRemaining, panelDays })
+        {
+            tile.Background = cardBg;
+            tile.BorderBrush = cardBorder;
+        }
+        lblTilePing.Foreground = textSecondary;
+        lblRemaining.Foreground = textSecondary;
+        lblDays.Foreground = textSecondary;
+        if (!_isConnected)
+        {
+            txtOrbStatus.Foreground = textSecondary;
+        }
 
         txtServerRemarks.Foreground = textPrimary;
         // The avatar's initials were fixed white, invisible on the White look.

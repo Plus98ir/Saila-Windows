@@ -14,6 +14,129 @@
                     SecondaryColor="Lime" />
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign2.Defaults.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <!-- Saila look (2026-12-03): brushes are set per look/accent by MainWindow.ApplyThemeStyle -->
+            <Color x:Key="SailaAccentColor">#EF4444</Color>
+            <SolidColorBrush x:Key="SailaAccentBrush" Color="#EF4444" />
+            <SolidColorBrush x:Key="SailaAccentSoft" Color="#33EF4444" />
+            <SolidColorBrush x:Key="SailaPopupBg" Color="#F2141519" />
+            <SolidColorBrush x:Key="SailaPopupBorder" Color="#66EF4444" />
+            <SolidColorBrush x:Key="SailaPopupFg" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="SailaPopupFg2" Color="#FF94A3B8" />
+
+            <!-- Simple switch: track in Background colour when on, thumb slides; no ripple ring -->
+            <Style x:Key="SailaSwitch" TargetType="ToggleButton">
+                <Setter Property="Width" Value="40" />
+                <Setter Property="Height" Value="22" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Background" Value="{DynamicResource SailaAccentBrush}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Grid>
+                                <Border x:Name="track" CornerRadius="11" Background="#3A3D45" />
+                                <Border x:Name="thumb" Width="16" Height="16" CornerRadius="8" Background="White"
+                                        HorizontalAlignment="Left" Margin="3,0,0,0" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="track" Property="Background" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    <Setter TargetName="thumb" Property="HorizontalAlignment" Value="Right" />
+                                    <Setter TargetName="thumb" Property="Margin" Value="0,0,3,0" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Opacity" Value="0.5" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Pill button: Background / BorderBrush / Foreground set by the caller -->
+            <Style x:Key="SailaPill" TargetType="Button">
+                <Setter Property="Height" Value="38" />
+                <Setter Property="Padding" Value="18,0" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="1.2" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="bd" CornerRadius="19" Padding="{TemplateBinding Padding}"
+                                    Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="bd" Property="Opacity" Value="0.85" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="bd" Property="Opacity" Value="0.45" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- The Saila "more" menu: dark rounded card, accent edge, soft hover -->
+            <Style x:Key="SailaMenuItem" TargetType="MenuItem">
+                <Setter Property="Foreground" Value="{DynamicResource SailaPopupFg}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="MenuItem">
+                            <Border x:Name="bd" CornerRadius="10" Padding="12,9" Background="Transparent">
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentPresenter ContentSource="Icon" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                    <ContentPresenter ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsHighlighted" Value="True">
+                                    <Setter TargetName="bd" Property="Background" Value="{DynamicResource SailaAccentSoft}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="SailaMenu" TargetType="ContextMenu">
+                <Setter Property="HasDropShadow" Value="False" />
+                <Setter Property="MinWidth" Value="210" />
+                <Setter Property="Placement" Value="Top" />
+                <Setter Property="VerticalOffset" Value="-8" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ContextMenu">
+                            <Border Margin="14" Padding="6" CornerRadius="16"
+                                    Background="{DynamicResource SailaPopupBg}"
+                                    BorderBrush="{DynamicResource SailaPopupBorder}" BorderThickness="1">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="18" ShadowDepth="0" Opacity="0.45"
+                                                      Color="{DynamicResource SailaAccentColor}" />
+                                </Border.Effect>
+                                <StackPanel IsItemsHost="True" />
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="SailaMenuSeparator" TargetType="Separator">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Separator">
+                            <Border Height="1" Margin="10,5" Background="{DynamicResource SailaPopupBorder}" Opacity="0.6" />
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
             <system:Double x:Key="MenuItemHeight">32</system:Double>
             <system:Double x:Key="StdFontSize">12</system:Double>
             <system:Double x:Key="StdFontSize1">13</system:Double>

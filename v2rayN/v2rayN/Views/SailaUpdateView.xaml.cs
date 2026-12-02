@@ -93,7 +93,7 @@ public partial class SailaUpdateView : UserControl
                 IsChecked = m.IsSelected != false,
                 Margin = new Thickness(0, 0, 12, 0),
                 VerticalAlignment = VerticalAlignment.Center,
-                Style = (Style)FindResource("MaterialDesignSwitchToggleButton"),
+                Style = (Style)FindResource("SailaSwitch"),
             };
             AutomationProperties.SetName(toggle, name);
             var text = new StackPanel();
@@ -185,15 +185,18 @@ public partial class SailaUpdateView : UserControl
         var primary = new SolidColorBrush(white ? Color.FromRgb(0x0F, 0x17, 0x2A) : Colors.White);
         var secondary = new SolidColorBrush(white ? Color.FromRgb(0x47, 0x55, 0x69) : Color.FromRgb(0x94, 0xA3, 0xB8));
         card.Background = new SolidColorBrush(white ? Colors.White : Color.FromRgb(0x14, 0x15, 0x19));
-        card.BorderBrush = new SolidColorBrush(white ? Color.FromRgb(0xE2, 0xE7, 0xF0) : Color.FromRgb(0x2A, 0x2C, 0x33));
+        var accent = accentBrush.Color;
+        card.BorderBrush = new SolidColorBrush(Color.FromArgb(0x80, accent.R, accent.G, accent.B));
+        glowCard.Color = accent;
         txtTitle.Foreground = primary;
         txtPreRelease.Foreground = primary;
         btnClose.Foreground = secondary;
         btnCheckOnly.Foreground = accentBrush;
         btnCheckOnly.BorderBrush = accentBrush;
+        btnCheckOnly.Background = Brushes.Transparent;
         btnUpdate.Background = accentBrush;
         btnUpdate.BorderBrush = accentBrush;
-        btnUpdate.Foreground = new SolidColorBrush(white ? Colors.White : Color.FromRgb(0x0F, 0x17, 0x2A));
+        btnUpdate.Foreground = Brushes.White;
         togPreRelease.Background = accentBrush;
         foreach (var r in _rows)
         {

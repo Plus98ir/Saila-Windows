@@ -5483,6 +5483,16 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("saila_days_left", resourceCulture) ?? "saila_days_left";
             }
         }
+        public static string saila_ping {
+            get {
+                return ResourceManager.GetString("saila_ping", resourceCulture) ?? "saila_ping";
+            }
+        }
+        public static string saila_healthy_count {
+            get {
+                return ResourceManager.GetString("saila_healthy_count", resourceCulture) ?? "saila_healthy_count";
+            }
+        }
         public static string saila_unlimited {
             get {
                 return ResourceManager.GetString("saila_unlimited", resourceCulture) ?? "saila_unlimited";

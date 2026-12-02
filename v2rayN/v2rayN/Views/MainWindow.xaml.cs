@@ -14,6 +14,7 @@ public partial class MainWindow
     public MainWindow()
     {
         InitializeComponent();
+        HookDragAnywhere();
         // Saila: resizable; below WideThreshold it becomes the one-page layout.
         MinHeight = Math.Min(MinHeight, SystemParameters.WorkArea.Height);
         dialogRoot.SizeChanged += (_, _) => RoundCorners();
@@ -502,7 +503,7 @@ public partial class MainWindow
         btnWinPane.ToolTip = wide ? "Close the side panel" : "Open the side panel";
         // The buttons stay, centered under the left column in both layouts, so nothing on the left moves.
         cardNav.HorizontalAlignment = wide ? HorizontalAlignment.Left : HorizontalAlignment.Center;
-        cardNav.Margin = wide ? new Thickness(50, 0, 0, 16) : new Thickness(0, 0, 0, 16);
+        cardNav.Margin = wide ? new Thickness(38, 0, 0, 16) : new Thickness(0, 0, 0, 16); // (480 - 404) / 2
         paneDivider.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
         viewServers.SetWide(wide);
         viewAdd.SetWide(wide);
@@ -553,6 +554,60 @@ public partial class MainWindow
         dialogRoot.Clip = new RectangleGeometry(new Rect(0, 0, dialogRoot.ActualWidth, dialogRoot.ActualHeight), 20, 20);
     }
 
+    // Saila (Sadeq 2026-12-03): the window moves when dragged anywhere on the Saila pages, not only by the
+    // top strip. A press only arms it; the move starts after a few pixels, so clicks (server card, tiles,
+    // colour circles) still work. Controls with their own press or drag behaviour are left alone.
+    private Point? _dragStart;
+
+    private void HookDragAnywhere()
+    {
+        PreviewMouseLeftButtonDown += (_, e) =>
+        {
+            _dragStart = panelHome.Visibility == Visibility.Visible && !IsInteractive(e.OriginalSource as DependencyObject)
+                ? e.GetPosition(this)
+                : null;
+        };
+        PreviewMouseLeftButtonUp += (_, _) => _dragStart = null;
+        PreviewMouseMove += (_, e) =>
+        {
+            if (_dragStart is not { } start || e.LeftButton != MouseButtonState.Pressed)
+            {
+                _dragStart = null;
+                return;
+            }
+            var d = e.GetPosition(this) - start;
+            if (Math.Abs(d.X) < SystemParameters.MinimumHorizontalDragDistance
+                && Math.Abs(d.Y) < SystemParameters.MinimumVerticalDragDistance)
+            {
+                return;
+            }
+            _dragStart = null;
+            try
+            {
+                DragMove();
+            }
+            catch (InvalidOperationException)
+            {
+                // the button was released in the meantime
+            }
+        };
+    }
+
+    private static bool IsInteractive(DependencyObject? d)
+    {
+        while (d != null)
+        {
+            if (d is System.Windows.Controls.Primitives.ButtonBase or System.Windows.Controls.Primitives.TextBoxBase
+                or PasswordBox or ComboBox or Slider or System.Windows.Controls.Primitives.ScrollBar
+                or System.Windows.Controls.Primitives.Thumb or MenuItem)
+            {
+                return true;
+            }
+            d = d is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
+        }
+        return false;
+    }
+
     private void StripTitle_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ButtonState == MouseButtonState.Pressed)
@@ -585,6 +640,20 @@ public partial class MainWindow
         Color accentColor = SailaHomeView.ParseColor(accentHex);
         var accentBrush = new SolidColorBrush(accentColor);
         accentBrush.Freeze();
+
+        borderWindowGlow.BorderBrush = new SolidColorBrush(Color.FromArgb(0xB0, accentColor.R, accentColor.G, accentColor.B));
+        // Brushes of the Saila popups (more menu, update dialog); in Application resources so the
+        // ContextMenu, which is not in the window's tree, finds them too.
+        var res = Application.Current.Resources;
+        bool whiteLook = look == "White";
+        res["SailaAccentColor"] = accentColor;
+        res["SailaAccentBrush"] = new SolidColorBrush(accentColor);
+        res["SailaAccentSoft"] = new SolidColorBrush(Color.FromArgb(0x33, accentColor.R, accentColor.G, accentColor.B));
+        res["SailaPopupBg"] = new SolidColorBrush(whiteLook ? Color.FromArgb(0xF7, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0xF2, 0x14, 0x15, 0x19));
+        res["SailaPopupBorder"] = new SolidColorBrush(Color.FromArgb(0x66, accentColor.R, accentColor.G, accentColor.B));
+        res["SailaPopupFg"] = new SolidColorBrush(whiteLook ? Color.FromRgb(0x0F, 0x17, 0x2A) : Colors.White);
+        res["SailaPopupFg2"] = new SolidColorBrush(whiteLook ? Color.FromRgb(0x47, 0x55, 0x69) : Color.FromRgb(0x94, 0xA3, 0xB8));
+        glowWindow.Color = accentColor;
 
         backdropControl.Look = look;
         backdropControl.AccentColor = accentColor;

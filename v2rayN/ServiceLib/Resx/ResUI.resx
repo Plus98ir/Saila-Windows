@@ -1945,6 +1945,12 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_days_left" xml:space="preserve">
     <value>Days left</value>
   </data>
+  <data name="saila_ping" xml:space="preserve">
+    <value>Ping</value>
+  </data>
+  <data name="saila_healthy_count" xml:space="preserve">
+    <value>{0} servers working</value>
+  </data>
   <data name="saila_unlimited" xml:space="preserve">
     <value>Unlimited</value>
   </data>
@@ -2046,7 +2052,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>← Back to Saila</value>
   </data>
   <data name="saila_about_text" xml:space="preserve">
-    <value>Saila {0} · Based on v2rayN by 2dust and Xray-core · GPL-3.0</value>
+    <value>Saila {0} · Based on v2rayN by 2dust and Xray-core · Icons: Iconoir (MIT) · GPL-3.0</value>
   </data>
   <data name="saila_copy_share" xml:space="preserve">
     <value>Copy share link</value>

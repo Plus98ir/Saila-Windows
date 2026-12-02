@@ -22,13 +22,14 @@ public partial class SailaSettingsView : UserControl
 
     private static readonly (string name, string hex, Color color)[] AccentList =
     [
-        ("Blue", "#7AB0FF", Color.FromRgb(0x7A, 0xB0, 0xFF)),
-        ("Purple", "#B79CFF", Color.FromRgb(0xB7, 0x9C, 0xFF)),
-        ("Pink", "#FF8CC0", Color.FromRgb(0xFF, 0x8C, 0xC0)),
-        ("Red", "#FF8A80", Color.FromRgb(0xFF, 0x8A, 0x80)),
-        ("Orange", "#FFB074", Color.FromRgb(0xFF, 0xB0, 0x74)),
-        ("Yellow", "#FFD54F", Color.FromRgb(0xFF, 0xD5, 0x4F)),
-        ("Green", "#6EE7A0", Color.FromRgb(0x6E, 0xE7, 0xA0))
+        // Vivid colours (Sadeq 2026-12-03: the old pastel ones looked washed out); any other via the last circle.
+        ("Red", "#EF4444", Color.FromRgb(0xEF, 0x44, 0x44)),
+        ("Pink", "#EC4899", Color.FromRgb(0xEC, 0x48, 0x99)),
+        ("Orange", "#F97316", Color.FromRgb(0xF9, 0x73, 0x16)),
+        ("Yellow", "#EAB308", Color.FromRgb(0xEA, 0xB3, 0x08)),
+        ("Green", "#22C55E", Color.FromRgb(0x22, 0xC5, 0x5E)),
+        ("Blue", "#3B82F6", Color.FromRgb(0x3B, 0x82, 0xF6)),
+        ("Purple", "#A855F7", Color.FromRgb(0xA8, 0x55, 0xF7))
     ];
 
     // Wide window: the cards in two columns; narrow: one column, in the order of the Android settings.
@@ -349,6 +350,109 @@ public partial class SailaSettingsView : UserControl
 
             panelAccents.Children.Add(border);
         }
+        panelAccents.Children.Add(BuildCustomAccentCircle(currentHex));
+    }
+
+    private static readonly string[] CustomAccents =
+    [
+        "#DC2626", "#B91C1C", "#F43F5E", "#E11D48", "#D946EF", "#8B5CF6", "#6366F1", "#0EA5E9",
+        "#06B6D4", "#14B8A6", "#10B981", "#84CC16", "#FACC15", "#F59E0B", "#EA580C", "#FFFFFF"
+    ];
+
+    /// <summary>Rainbow circle: any colour, from a palette or typed as #RRGGBB.</summary>
+    private Border BuildCustomAccentCircle(string currentHex)
+    {
+        bool isCustom = !AccentList.Any(a => string.Equals(a.hex, currentHex, StringComparison.OrdinalIgnoreCase));
+        var rainbow = new LinearGradientBrush(new GradientStopCollection
+        {
+            new(Color.FromRgb(0xEF, 0x44, 0x44), 0), new(Color.FromRgb(0xEA, 0xB3, 0x08), 0.33),
+            new(Color.FromRgb(0x22, 0xC5, 0x5E), 0.5), new(Color.FromRgb(0x3B, 0x82, 0xF6), 0.75),
+            new(Color.FromRgb(0xA8, 0x55, 0xF7), 1)
+        }, new Point(0, 0), new Point(1, 1));
+        var circle = new Border
+        {
+            Width = 32,
+            Height = 32,
+            CornerRadius = new CornerRadius(16),
+            Background = isCustom ? new SolidColorBrush(SailaHomeView.ParseColor(currentHex)) : rainbow,
+            BorderBrush = isCustom ? Brushes.White : null,
+            BorderThickness = new Thickness(isCustom ? 2.5 : 0),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Cursor = Cursors.Hand,
+            ToolTip = "#RRGGBB",
+            Child = new MaterialDesignThemes.Wpf.PackIcon
+            {
+                Kind = isCustom ? MaterialDesignThemes.Wpf.PackIconKind.Check : MaterialDesignThemes.Wpf.PackIconKind.Plus,
+                Width = 16,
+                Height = 16,
+                Foreground = Brushes.White,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            }
+        };
+
+        var grid = new WrapPanel { Width = 8 * 30, Margin = new Thickness(0, 0, 0, 8) };
+        var box = new TextBox { Text = currentHex, Width = 110, FontSize = 14, Foreground = Brushes.White, CaretBrush = Brushes.White };
+        var popup = new System.Windows.Controls.Primitives.Popup
+        {
+            PlacementTarget = circle,
+            Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
+            StaysOpen = false,
+            AllowsTransparency = true
+        };
+        async Task Pick(string hex)
+        {
+            popup.IsOpen = false;
+            _config.UiItem.SailaAccent = hex.ToUpperInvariant();
+            await ConfigHandler.SaveConfig(_config);
+            BuildAccentCircles();
+            (Application.Current.MainWindow as MainWindow)?.ApplyThemeStyle();
+        }
+        foreach (var hex in CustomAccents)
+        {
+            var dot = new Border
+            {
+                Width = 24,
+                Height = 24,
+                Margin = new Thickness(3),
+                CornerRadius = new CornerRadius(12),
+                Background = new SolidColorBrush(SailaHomeView.ParseColor(hex)),
+                Cursor = Cursors.Hand,
+                ToolTip = hex
+            };
+            dot.MouseLeftButtonUp += async (_, _) => await Pick(hex);
+            grid.Children.Add(dot);
+        }
+        var ok = new Button { Content = "OK", Margin = new Thickness(8, 0, 0, 0), Height = 30, Padding = new Thickness(12, 0, 12, 0) };
+        ok.Click += async (_, _) =>
+        {
+            var hex = box.Text.Trim();
+            if (!hex.StartsWith('#'))
+            {
+                hex = "#" + hex;
+            }
+            if (System.Text.RegularExpressions.Regex.IsMatch(hex, "^#[0-9A-Fa-f]{6}$"))
+            {
+                await Pick(hex);
+            }
+        };
+        var row = new StackPanel { Orientation = Orientation.Horizontal, FlowDirection = FlowDirection.LeftToRight };
+        row.Children.Add(box);
+        row.Children.Add(ok);
+        var content = new StackPanel();
+        content.Children.Add(grid);
+        content.Children.Add(row);
+        popup.Child = new Border
+        {
+            Background = new SolidColorBrush(Color.FromRgb(0x15, 0x17, 0x1C)),
+            BorderBrush = new SolidColorBrush(Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF)),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(14),
+            Padding = new Thickness(10),
+            Child = content
+        };
+        circle.MouseLeftButtonUp += (_, _) => popup.IsOpen = true;
+        return circle;
     }
 
     private async void CmbLanguage_SelectionChanged(object sender, SelectionChangedEventArgs e)

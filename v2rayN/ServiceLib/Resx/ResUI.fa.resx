@@ -1813,6 +1813,12 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_days_left" xml:space="preserve">
     <value>روز باقی‌مانده</value>
   </data>
+  <data name="saila_ping" xml:space="preserve">
+    <value>پینگ</value>
+  </data>
+  <data name="saila_healthy_count" xml:space="preserve">
+    <value>{0} سرور سالم</value>
+  </data>
   <data name="saila_unlimited" xml:space="preserve">
     <value>نامحدود</value>
   </data>
@@ -1914,7 +1920,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>← بازگشت به سایلا</value>
   </data>
   <data name="saila_about_text" xml:space="preserve">
-    <value>سایلا {0} · مبتنی بر v2rayN اثر 2dust و Xray-core · مجوز GPL-3.0</value>
+    <value>سایلا {0} · مبتنی بر v2rayN اثر 2dust و Xray-core · آیکن‌ها: Iconoir (MIT) · مجوز GPL-3.0</value>
   </data>
   <data name="saila_copy_share" xml:space="preserve">
     <value>کپی لینک اشتراک</value>

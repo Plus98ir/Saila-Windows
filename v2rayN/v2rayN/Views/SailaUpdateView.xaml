@@ -12,6 +12,9 @@
         BorderBrush="#2A2C33"
         BorderThickness="1"
         CornerRadius="22">
+        <Border.Effect>
+            <DropShadowEffect x:Name="glowCard" BlurRadius="20" ShadowDepth="0" Opacity="0.35" />
+        </Border.Effect>
         <StackPanel>
             <TextBlock
                 x:Name="txtTitle"
@@ -40,7 +43,7 @@
                     x:Name="togPreRelease"
                     Grid.Column="1"
                     AutomationProperties.Name="Check pre-release versions"
-                    Style="{StaticResource MaterialDesignSwitchToggleButton}" />
+                    Style="{StaticResource SailaSwitch}" />
             </Grid>
 
             <WrapPanel HorizontalAlignment="Right" Orientation="Horizontal">
@@ -50,21 +53,20 @@
                     AutomationProperties.Name="Close"
                     Click="BtnClose_Click"
                     Content="Close"
-                    Style="{StaticResource MaterialDesignFlatButton}" />
+                    Style="{StaticResource SailaPill}" />
                 <Button
                     x:Name="btnCheckOnly"
                     Margin="0,0,8,0"
                     AutomationProperties.Name="Check"
                     Click="BtnCheckOnly_Click"
                     Content="Check"
-                    Style="{StaticResource MaterialDesignOutlinedButton}"
-                    materialDesign:ButtonAssist.CornerRadius="18" />
+                    Style="{StaticResource SailaPill}" />
                 <Button
                     x:Name="btnUpdate"
                     AutomationProperties.Name="Check and update"
                     Click="BtnUpdate_Click"
                     Content="Check and update"
-                    materialDesign:ButtonAssist.CornerRadius="18" />
+                    Style="{StaticResource SailaPill}" />
             </WrapPanel>
         </StackPanel>
     </Border>

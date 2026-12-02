@@ -172,11 +172,11 @@
                 <!-- Floating Pill Bottom Nav: Home / Servers / Add / Settings / Menu -->
                 <Border
                     x:Name="cardNav"
-                    Height="54"
-                    Width="380"
+                    Height="64"
+                    Width="404"
                     VerticalAlignment="Bottom"
                     HorizontalAlignment="Center"
-                    CornerRadius="27"
+                    CornerRadius="32"
                     Padding="6,4"
                     Margin="0,0,0,16"
                     Background="#90111A33"
@@ -195,8 +195,8 @@
                         <Button
                             Grid.Column="0"
                             x:Name="btnNavHome"
-                            Width="44"
-                            Height="44"
+                            Width="52"
+                            Height="52"
                             Cursor="Hand"
                             ToolTip="{x:Static resx:ResUI.saila_home}"
                             Click="BtnNavHome_Click"
@@ -204,15 +204,14 @@
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border
-                                        CornerRadius="22"
+                                        CornerRadius="26"
                                         Background="{TemplateBinding Background}">
-                                        <materialDesign:PackIcon
-                                            Kind="Home"
-                                            Width="22"
-                                            Height="22"
-                                            Foreground="{TemplateBinding Foreground}"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center" />
+                                        <!-- Iconoir icon (MIT, iconoir.com) -->
+                                        <Viewbox Width="26" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                          <Canvas Width="24" Height="24">
+                                            <Path Data="M9 21H7C4.79086 21 3 19.2091 3 17V10.7076C3 9.30887 3.73061 8.01175 4.92679 7.28679L9.92679 4.25649C11.2011 3.48421 12.7989 3.48421 14.0732 4.25649L19.0732 7.28679C20.2694 8.01175 21 9.30887 21 10.7076V17C21 19.2091 19.2091 21 17 21H15M9 21V17C9 15.3431 10.3431 14 12 14V14C13.6569 14 15 15.3431 15 17V21M9 21H15" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                          </Canvas>
+                                        </Viewbox>
                                     </Border>
                                 </ControlTemplate>
                             </Button.Template>
@@ -222,8 +221,8 @@
                         <Button
                             Grid.Column="1"
                             x:Name="btnNavServers"
-                            Width="44"
-                            Height="44"
+                            Width="52"
+                            Height="52"
                             Cursor="Hand"
                             ToolTip="{x:Static resx:ResUI.saila_servers}"
                             Click="BtnNavServers_Click"
@@ -231,15 +230,17 @@
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border
-                                        CornerRadius="22"
+                                        CornerRadius="26"
                                         Background="{TemplateBinding Background}">
-                                        <materialDesign:PackIcon
-                                            Kind="Server"
-                                            Width="22"
-                                            Height="22"
-                                            Foreground="{TemplateBinding Foreground}"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center" />
+                                        <!-- Iconoir icon (MIT, iconoir.com) -->
+                                        <Viewbox Width="26" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                          <Canvas Width="24" Height="24">
+                                            <Path Data="M6 18.01L6.01 17.9989" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                            <Path Data="M6 6.01L6.01 5.99889" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                            <Path Data="M2 9.4V2.6C2 2.26863 2.26863 2 2.6 2H21.4C21.7314 2 22 2.26863 22 2.6V9.4C22 9.73137 21.7314 10 21.4 10H2.6C2.26863 10 2 9.73137 2 9.4Z" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                            <Path Data="M2 21.4V14.6C2 14.2686 2.26863 14 2.6 14H21.4C21.7314 14 22 14.2686 22 14.6V21.4C22 21.7314 21.7314 22 21.4 22H2.6C2.26863 22 2 21.7314 2 21.4Z" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                          </Canvas>
+                                        </Viewbox>
                                     </Border>
                                 </ControlTemplate>
                             </Button.Template>
@@ -249,8 +250,8 @@
                         <Button
                             Grid.Column="2"
                             x:Name="btnNavAdd"
-                            Width="44"
-                            Height="44"
+                            Width="52"
+                            Height="52"
                             Cursor="Hand"
                             ToolTip="{x:Static resx:ResUI.saila_add_title}"
                             Click="BtnNavAdd_Click"
@@ -258,15 +259,15 @@
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border
-                                        CornerRadius="22"
+                                        CornerRadius="26"
                                         Background="{TemplateBinding Background}">
-                                        <materialDesign:PackIcon
-                                            Kind="PlusCircleOutline"
-                                            Width="22"
-                                            Height="22"
-                                            Foreground="{TemplateBinding Foreground}"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center" />
+                                        <!-- Iconoir icon (MIT, iconoir.com) -->
+                                        <Viewbox Width="26" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                          <Canvas Width="24" Height="24">
+                                            <Path Data="M8 12H12M16 12H12M12 12V8M12 12V16" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                            <Path Data="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                          </Canvas>
+                                        </Viewbox>
                                     </Border>
                                 </ControlTemplate>
                             </Button.Template>
@@ -276,8 +277,8 @@
                         <Button
                             Grid.Column="3"
                             x:Name="btnNavSettings"
-                            Width="44"
-                            Height="44"
+                            Width="52"
+                            Height="52"
                             Cursor="Hand"
                             ToolTip="{x:Static resx:ResUI.saila_settings_title}"
                             Click="BtnNavSettings_Click"
@@ -285,15 +286,15 @@
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border
-                                        CornerRadius="22"
+                                        CornerRadius="26"
                                         Background="{TemplateBinding Background}">
-                                        <materialDesign:PackIcon
-                                            Kind="CogOutline"
-                                            Width="22"
-                                            Height="22"
-                                            Foreground="{TemplateBinding Foreground}"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center" />
+                                        <!-- Iconoir icon (MIT, iconoir.com) -->
+                                        <Viewbox Width="26" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                          <Canvas Width="24" Height="24">
+                                            <Path Data="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                            <Path Data="M19.6224 10.3954L18.5247 7.7448L20 6L18 4L16.2647 5.48295L13.5578 4.36974L12.9353 2H10.981L10.3491 4.40113L7.70441 5.51596L6 4L4 6L5.45337 7.78885L4.3725 10.4463L2 11V13L4.40111 13.6555L5.51575 16.2997L4 18L6 20L7.79116 18.5403L10.397 19.6123L11 22H13L13.6045 19.6132L16.2551 18.5155C16.6969 18.8313 18 20 18 20L20 18L18.5159 16.2494L19.6139 13.598L21.9999 12.9772L22 11L19.6224 10.3954Z" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                          </Canvas>
+                                        </Viewbox>
                                     </Border>
                                 </ControlTemplate>
                             </Button.Template>
@@ -303,8 +304,8 @@
                         <Button
                             Grid.Column="4"
                             x:Name="btnNavMenu"
-                            Width="44"
-                            Height="44"
+                            Width="52"
+                            Height="52"
                             Cursor="Hand"
                             ToolTip="Menu"
                             Click="BtnNavMenu_Click"
@@ -312,25 +313,26 @@
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border
-                                        CornerRadius="22"
+                                        CornerRadius="26"
                                         Background="{TemplateBinding Background}">
-                                        <materialDesign:PackIcon
-                                            Kind="DotsVertical"
-                                            Width="22"
-                                            Height="22"
-                                            Foreground="{TemplateBinding Foreground}"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center" />
+                                        <!-- Iconoir icon (MIT, iconoir.com) -->
+                                        <Viewbox Width="26" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                          <Canvas Width="24" Height="24">
+                                            <Path Data="M12 12.5C12.2761 12.5 12.5 12.2761 12.5 12C12.5 11.7239 12.2761 11.5 12 11.5C11.7239 11.5 11.5 11.7239 11.5 12C11.5 12.2761 11.7239 12.5 12 12.5Z" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="{TemplateBinding Foreground}" />
+                                            <Path Data="M12 20.5C12.2761 20.5 12.5 20.2761 12.5 20C12.5 19.7239 12.2761 19.5 12 19.5C11.7239 19.5 11.5 19.7239 11.5 20C11.5 20.2761 11.7239 20.5 12 20.5Z" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="{TemplateBinding Foreground}" />
+                                            <Path Data="M12 4.5C12.2761 4.5 12.5 4.27614 12.5 4C12.5 3.72386 12.2761 3.5 12 3.5C11.7239 3.5 11.5 3.72386 11.5 4C11.5 4.27614 11.7239 4.5 12 4.5Z" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="{TemplateBinding Foreground}" />
+                                          </Canvas>
+                                        </Viewbox>
                                     </Border>
                                 </ControlTemplate>
                             </Button.Template>
                             <Button.ContextMenu>
-                                <ContextMenu x:Name="menuOptions" Style="{StaticResource DefContextMenu}">
-                                    <MenuItem Header="{x:Static resx:ResUI.menuCheckUpdate}" Click="MenuCheckUpdate_Click" />
-                                    <MenuItem Header="{x:Static resx:ResUI.menuBackupAndRestore}" Click="MenuBackupAndRestore_Click" />
-                                    <MenuItem Header="{x:Static resx:ResUI.menuReload}" Click="MenuReload_Click" />
-                                    <Separator />
-                                    <MenuItem Header="{x:Static resx:ResUI.menuClose}" Click="MenuClose_Click" />
+                                <ContextMenu x:Name="menuOptions" Style="{StaticResource SailaMenu}">
+                                    <MenuItem Style="{StaticResource SailaMenuItem}" Header="{x:Static resx:ResUI.menuCheckUpdate}" Click="MenuCheckUpdate_Click"><MenuItem.Icon><materialDesign:PackIcon Kind="Update" Width="18" Height="18" Foreground="{DynamicResource SailaAccentBrush}" /></MenuItem.Icon></MenuItem>
+                                    <MenuItem Style="{StaticResource SailaMenuItem}" Header="{x:Static resx:ResUI.menuBackupAndRestore}" Click="MenuBackupAndRestore_Click"><MenuItem.Icon><materialDesign:PackIcon Kind="BackupRestore" Width="18" Height="18" Foreground="{DynamicResource SailaAccentBrush}" /></MenuItem.Icon></MenuItem>
+                                    <MenuItem Style="{StaticResource SailaMenuItem}" Header="{x:Static resx:ResUI.menuReload}" Click="MenuReload_Click"><MenuItem.Icon><materialDesign:PackIcon Kind="Refresh" Width="18" Height="18" Foreground="{DynamicResource SailaAccentBrush}" /></MenuItem.Icon></MenuItem>
+                                    <Separator Style="{StaticResource SailaMenuSeparator}" />
+                                    <MenuItem Style="{StaticResource SailaMenuItem}" Header="{x:Static resx:ResUI.menuClose}" Click="MenuClose_Click"><MenuItem.Icon><materialDesign:PackIcon Kind="Power" Width="18" Height="18" Foreground="{DynamicResource SailaAccentBrush}" /></MenuItem.Icon></MenuItem>
                                 </ContextMenu>
                             </Button.ContextMenu>
                         </Button>
@@ -772,6 +774,16 @@
                     <materialDesign:Snackbar x:Name="MainSnackbar" MessageQueue="{materialDesign:MessageQueue}" />
                 </Grid>
             </DockPanel>
+            <!-- Saila: thin accent line with a soft glow along the window edge (colour set in ApplyThemeStyle) -->
+            <Border
+                x:Name="borderWindowGlow"
+                CornerRadius="20"
+                BorderThickness="1.2"
+                IsHitTestVisible="False">
+                <Border.Effect>
+                    <DropShadowEffect x:Name="glowWindow" BlurRadius="14" ShadowDepth="0" Opacity="0.7" />
+                </Border.Effect>
+            </Border>
         </Grid>
     </materialDesign:DialogHost>
 </base:WindowBase>

@@ -18,13 +18,14 @@
         <Grid
             x:Name="rootHome"
             HorizontalAlignment="Stretch"
-            Margin="16,8,16,84">
+            Margin="16,8,16,94">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" /> <!-- Top Header -->
                 <RowDefinition Height="*" /> <!-- Center Orb: takes the leftover height -->
+                <RowDefinition Height="Auto" /> <!-- Three tiles: ping, remaining, days -->
                 <RowDefinition Height="Auto" /> <!-- Server Card -->
-                <RowDefinition Height="Auto" /> <!-- Speed Cards -->
-                <RowDefinition Height="Auto" /> <!-- Info Strip -->
+                <RowDefinition Height="Auto" /> <!-- Speed Cards (hidden in look 3) -->
+                <RowDefinition Height="Auto" /> <!-- Info Strip (hidden in look 3) -->
             </Grid.RowDefinitions>
 
             <!-- 1. Top row: Shield badge + Status + Add button -->
@@ -62,16 +63,20 @@
                     Margin="12,0,12,0"
                     VerticalAlignment="Center">
                     <TextBlock
-                        Text="{x:Static resx:ResUI.saila_status_connection}"
-                        FontSize="11"
-                        x:Name="txtStatusLabel"
-                        Foreground="#94A3B8" />
-                    <TextBlock
                         x:Name="txtConnectionStatus"
                         Text="{x:Static resx:ResUI.saila_not_connected}"
                         FontSize="15"
                         FontWeight="SemiBold"
                         Foreground="#FFFFFF" />
+                    <!-- Look 3: how many servers answered the last test (hidden while 0) -->
+                    <StackPanel x:Name="panelHealthy" Orientation="Horizontal" Margin="0,2,0,0" Visibility="Collapsed">
+                        <materialDesign:PackIcon Kind="SignalCellular3" Width="12" Height="12" Foreground="#22C55E" VerticalAlignment="Center" />
+                        <TextBlock
+                            x:Name="txtStatusLabel"
+                            Margin="4,0,0,0"
+                            FontSize="11"
+                            Foreground="#94A3B8" />
+                    </StackPanel>
                 </StackPanel>
 
                 <!-- + Add Pill Button (Navigates to Add page) -->
@@ -113,7 +118,13 @@
             </Grid>
 
             <!-- 2. Center: Big Round Connect Button + Animated Ring of Dots -->
-            <Viewbox Grid.Row="1" Margin="0,2,0,6" MaxHeight="400" Stretch="Uniform" StretchDirection="Both">
+            <!-- Orb keeps its old size (Sadeq 2026-12-03: smaller one rejected) -->
+            <Grid Grid.Row="1" Margin="0,2,0,6">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Viewbox Grid.Row="0" MaxHeight="400" Stretch="Uniform" StretchDirection="Both">
             <Grid
                 Width="270"
                 Height="270">
@@ -185,10 +196,47 @@
                 </Button>
             </Grid>
             </Viewbox>
+            <TextBlock
+                Grid.Row="1"
+                x:Name="txtOrbStatus"
+                Text="{x:Static resx:ResUI.saila_connect}"
+                FontSize="15"
+                FontWeight="Bold"
+                Margin="0,6,0,0"
+                HorizontalAlignment="Center"
+                Foreground="#94A3B8" />
+            </Grid>
+
+            <!-- Look 3: three tiles (ping, remaining traffic, days left) -->
+            <Grid Grid.Row="2" Margin="0,4,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" x:Name="colRemaining" />
+                    <ColumnDefinition Width="*" x:Name="colDays" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" x:Name="tilePing" CornerRadius="18" Padding="6,12" Margin="0,0,4,0" BorderThickness="1" Cursor="Hand" MouseLeftButtonUp="TxtServerPing_Click">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock x:Name="txtTilePing" Text="-" FontWeight="Bold" FontSize="17" Foreground="#7AB0FF" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="lblTilePing" Text="{x:Static resx:ResUI.saila_ping}" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" x:Name="panelRemaining" CornerRadius="18" Padding="6,12" Margin="4,0,4,0" BorderThickness="1">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock x:Name="txtRemainingVal" Text="{x:Static resx:ResUI.saila_unlimited}" FontWeight="Bold" FontSize="17" Foreground="#7AB0FF" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="lblRemaining" Text="{x:Static resx:ResUI.saila_remaining_traffic}" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" x:Name="panelDays" CornerRadius="18" Padding="6,12" Margin="4,0,0,0" BorderThickness="1">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock x:Name="txtDaysVal" Text="{x:Static resx:ResUI.saila_unlimited}" FontWeight="Bold" FontSize="17" Foreground="#7AB0FF" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="lblDays" Text="{x:Static resx:ResUI.saila_days_left}" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
 
             <!-- 3. Server Card -->
             <Border
-                Grid.Row="2"
+                Grid.Row="3"
                 x:Name="cardServer"
                 CornerRadius="24"
                 Padding="16"
@@ -291,6 +339,7 @@
                     <!-- Full-width Pill Button "Connect" / "Disconnect" -->
                     <Button
                         x:Name="btnPillConnect"
+                        Visibility="Collapsed"
                         Height="46"
                         Margin="0,14,0,0"
                         Cursor="Hand"
@@ -320,7 +369,7 @@
             </Border>
 
             <!-- 4. Two Speed Cards: Upload & Download -->
-            <Grid Grid.Row="3" Margin="0,4,0,8">
+            <Grid Grid.Row="4" Margin="0,4,0,8" Visibility="Collapsed">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
@@ -411,7 +460,8 @@
 
             <!-- 5. Info Strip: Session traffic, Remaining traffic, Days left -->
             <Border
-                Grid.Row="4"
+                Grid.Row="5"
+                Visibility="Collapsed"
                 x:Name="cardInfoStrip"
                 CornerRadius="20"
                 Padding="14,12"
@@ -420,62 +470,14 @@
                 BorderBrush="#3582A0FF"
                 BorderThickness="1">
                 <Grid x:Name="gridInfoStrip">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" x:Name="colRemaining" />
-                        <ColumnDefinition Width="*" x:Name="colDays" />
-                    </Grid.ColumnDefinitions>
-
-                    <!-- Session Usage -->
-                    <StackPanel Grid.Column="0" HorizontalAlignment="Center">
-                        <TextBlock
-                            x:Name="txtSessionVal"
-                            Text="0 B"
-                            FontWeight="Bold"
-                            FontSize="16"
-                            Foreground="#7AB0FF"
-                            HorizontalAlignment="Center" />
-                        <TextBlock
-                            Text="{x:Static resx:ResUI.saila_session_usage}"
-                            FontSize="12"
-                            Foreground="#94A3B8"
-                            HorizontalAlignment="Center"
-                            Margin="0,1,0,0" />
-                    </StackPanel>
-
-                    <!-- Remaining Traffic -->
-                    <StackPanel Grid.Column="1" x:Name="panelRemaining" HorizontalAlignment="Center">
-                        <TextBlock
-                            x:Name="txtRemainingVal"
-                            Text="{x:Static resx:ResUI.saila_unlimited}"
-                            FontWeight="Bold"
-                            FontSize="16"
-                            Foreground="#7AB0FF"
-                            HorizontalAlignment="Center" />
-                        <TextBlock
-                            Text="{x:Static resx:ResUI.saila_remaining_traffic}"
-                            FontSize="12"
-                            Foreground="#94A3B8"
-                            HorizontalAlignment="Center"
-                            Margin="0,1,0,0" />
-                    </StackPanel>
-
-                    <!-- Days Left -->
-                    <StackPanel Grid.Column="2" x:Name="panelDays" HorizontalAlignment="Center">
-                        <TextBlock
-                            x:Name="txtDaysVal"
-                            Text="{x:Static resx:ResUI.saila_unlimited}"
-                            FontWeight="Bold"
-                            FontSize="16"
-                            Foreground="#7AB0FF"
-                            HorizontalAlignment="Center" />
-                        <TextBlock
-                            Text="{x:Static resx:ResUI.saila_days_left}"
-                            FontSize="12"
-                            Foreground="#94A3B8"
-                            HorizontalAlignment="Center"
-                            Margin="0,1,0,0" />
-                    </StackPanel>
+                    <!-- Session usage only; remaining and days moved to the tiles (look 3) -->
+                    <TextBlock
+                        x:Name="txtSessionVal"
+                        Text="0 B"
+                        FontWeight="Bold"
+                        FontSize="16"
+                        Foreground="#7AB0FF"
+                        HorizontalAlignment="Center" />
                 </Grid>
             </Border>
         </Grid>
