@@ -22,13 +22,14 @@ public partial class ThemeSettingViewModel : MyReactiveObject
 
     public BulkObservableCollection<string> SailaLooks { get; } = ["Nexus", "Glass", "Black", "White"];
     public BulkObservableCollection<ComboItem> SailaAccents { get; } = [
-        new ComboItem { ID = "#7AB0FF", Text = "Blue (#7AB0FF)" },
-        new ComboItem { ID = "#B79CFF", Text = "Purple (#B79CFF)" },
-        new ComboItem { ID = "#FF8CC0", Text = "Pink (#FF8CC0)" },
-        new ComboItem { ID = "#FF8A80", Text = "Red (#FF8A80)" },
-        new ComboItem { ID = "#FFB074", Text = "Orange (#FFB074)" },
-        new ComboItem { ID = "#FFD54F", Text = "Yellow (#FFD54F)" },
-        new ComboItem { ID = "#6EE7A0", Text = "Green (#6EE7A0)" },
+        // Same vivid list as SailaSettingsView.AccentList.
+        new ComboItem { ID = "#EF4444", Text = "Red (#EF4444)" },
+        new ComboItem { ID = "#EC4899", Text = "Pink (#EC4899)" },
+        new ComboItem { ID = "#F97316", Text = "Orange (#F97316)" },
+        new ComboItem { ID = "#EAB308", Text = "Yellow (#EAB308)" },
+        new ComboItem { ID = "#22C55E", Text = "Green (#22C55E)" },
+        new ComboItem { ID = "#3B82F6", Text = "Blue (#3B82F6)" },
+        new ComboItem { ID = "#A855F7", Text = "Purple (#A855F7)" },
     ];
 
     [Reactive] public partial string SelectedSailaLook { get; set; }
@@ -70,7 +71,19 @@ public partial class ThemeSettingViewModel : MyReactiveObject
         CurrentLanguage = _config.UiItem.CurrentLanguage;
 
         SelectedSailaLook = _config.UiItem.SailaLook ?? "Nexus";
-        SelectedSailaAccent = SailaAccents.FirstOrDefault(t => t.ID == _config.UiItem.SailaAccent) ?? SailaAccents.First();
+        // This view model is built at every start (MainWindow pbTheme): never fall back to another colour here,
+        // that saved blue over the user's accent (custom or not in this list). Unknown accent -> add it as an item.
+        var accent = _config.UiItem.SailaAccent;
+        if (!accent.IsNullOrEmpty())
+        {
+            var item = SailaAccents.FirstOrDefault(t => string.Equals(t.ID, accent, StringComparison.OrdinalIgnoreCase));
+            if (item == null)
+            {
+                item = new ComboItem { ID = accent, Text = $"Custom ({accent})" };
+                SailaAccents.Add(item);
+            }
+            SelectedSailaAccent = item;
+        }
 
         this.WhenAnyValue(x => x.SelectedSailaLook)
             .Where(y => y != null && !y.IsNullOrEmpty())
@@ -88,7 +101,7 @@ public partial class ThemeSettingViewModel : MyReactiveObject
             .Where(y => y != null && !y.ID.IsNullOrEmpty())
             .SubscribeAsync(async _ =>
             {
-                if (_config.UiItem.SailaAccent != SelectedSailaAccent.ID)
+                if (!string.Equals(_config.UiItem.SailaAccent, SelectedSailaAccent.ID, StringComparison.OrdinalIgnoreCase))
                 {
                     _config.UiItem.SailaAccent = SelectedSailaAccent.ID;
                     await ConfigHandler.SaveConfig(_config);

@@ -1,7 +1,7 @@
-<Project>
+﻿<Project>
 
     <PropertyGroup>
-        <Version>0.1.9-b1</Version>
+        <Version>0.1.9-b3</Version>
     </PropertyGroup>
 
     <PropertyGroup>
@@ -12,7 +12,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Authors>2dust, Plus98ir</Authors>
         <PackageLicenseExpression>GPL-3.0</PackageLicenseExpression>
-        <Copyright>Copyright © 2017-$([System.DateTime]::UtcNow.Year) $(Authors)</Copyright>
+        <Copyright>Copyright Â© 2017-$([System.DateTime]::UtcNow.Year) $(Authors)</Copyright>
         <InvariantGlobalization>false</InvariantGlobalization>
     </PropertyGroup>
 
