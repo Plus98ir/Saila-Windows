@@ -1952,12 +1952,6 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_auto_routing" xml:space="preserve">
     <value>مسیریابی خودکار</value>
   </data>
-  <data name="saila_reports" xml:space="preserve">
-    <value>ارسال گزارش شبکه</value>
-  </data>
-  <data name="saila_reports_summary" xml:space="preserve">
-    <value>به فروشنده بگو کدام سرورها روی اینترنت تو کار می‌کنند (فقط نام ISP و نتیجه‌ی تست؛ بدون IP و اطلاعات حساب)</value>
-  </data>
   <data name="saila_auto_routing_summary" xml:space="preserve">
     <value>مسیریابی را از روی کشور شما انتخاب می‌کند (ایران: سایت‌های ایرانی مستقیم)</value>
   </data>

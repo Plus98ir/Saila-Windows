@@ -145,25 +145,6 @@
 
                     <Separator x:Name="sepAutoRouting" Background="#20FFFFFF" Margin="0,0,0,12" />
 
-                    <!-- Network reports (Saila): which servers work on the user's ISP, sent to the panel -->
-                    <Grid Margin="0,0,0,14">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                            <TextBlock x:Name="txtReportsLabel" Text="{x:Static resx:ResUI.saila_reports}" FontSize="13" Foreground="#FFFFFF" />
-                            <TextBlock x:Name="txtReportsHint" Text="{x:Static resx:ResUI.saila_reports_summary}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,2,8,0" />
-                        </StackPanel>
-                        <ToggleButton
-                            Grid.Column="1"
-                            x:Name="togReports"
-                            Cursor="Hand"
-                            Click="TogReports_Click" />
-                    </Grid>
-
-                    <Separator x:Name="sepReports" Background="#20FFFFFF" Margin="0,0,0,12" />
-
                     <!-- Routing -->
                     <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions>
