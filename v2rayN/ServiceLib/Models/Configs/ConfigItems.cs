@@ -107,6 +107,7 @@ public class UIItem
     public string? SailaLook { get; set; } = "Nexus";
     public string? SailaAccent { get; set; } = "#7AB0FF";
     public bool SailaAutoRouting { get; set; } = true;
+    public bool SailaReports { get; set; } = true;
     public string? SailaRoutingCountry { get; set; }
     public int SailaServerColumns { get; set; } = 1;
     // Servers page: the "All" chip in front of the subscription chips.

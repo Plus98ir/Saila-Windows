@@ -111,6 +111,7 @@ public partial class SailaSettingsView : UserControl
         // Auto routing
         togAutoRouting.IsChecked = _config.UiItem.SailaAutoRouting;
         UpdateAutoRoutingStatus();
+        togReports.IsChecked = SailaReporter.IsEnabled(_config);
 
         // Auto Run
         togAutoRun.IsChecked = _config.GuiItem.AutoRun;
@@ -239,6 +240,12 @@ public partial class SailaSettingsView : UserControl
             cmbRouting.SelectedItem = routings.FirstOrDefault(t => t.Id == target.Id);
         }
         UpdateAutoRoutingStatus();
+    }
+
+    private async void TogReports_Click(object sender, RoutedEventArgs e)
+    {
+        SailaReporter.Instance.SetEnabled(_config, togReports.IsChecked == true);
+        await ConfigHandler.SaveConfig(_config);
     }
 
     private async void TogAutoRun_Click(object sender, RoutedEventArgs e)
@@ -658,6 +665,8 @@ public partial class SailaSettingsView : UserControl
         txtShowAllHint.Foreground = textSecondary;
         txtAutoRoutingLabel.Foreground = textPrimary;
         txtAutoRoutingStatus.Foreground = textSecondary;
+        txtReportsLabel.Foreground = textPrimary;
+        txtReportsHint.Foreground = textSecondary;
         txtLocalPortLabel.Foreground = textPrimary;
         txtLocalPortHint.Foreground = textSecondary;
         txtLocalPort.CaretBrush = textPrimary;
@@ -692,6 +701,7 @@ public partial class SailaSettingsView : UserControl
         sep1.Background = sepBrush;
         sep2.Background = sepBrush;
         sepAutoRouting.Background = sepBrush;
+        sepReports.Background = sepBrush;
         sep3.Background = sepBrush;
         sepShowAll.Background = sepBrush;
         sep4.Background = sepBrush;

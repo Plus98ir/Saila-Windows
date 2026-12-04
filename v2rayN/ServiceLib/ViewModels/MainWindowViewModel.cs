@@ -346,6 +346,8 @@ public partial class MainWindowViewModel : MyReactiveObject
 
         await Reload();
 
+        SailaReporter.Instance.Start(_config);
+
         // Saila: routing from the user's country, in the background so startup isn't held up by the lookup.
         _ = Task.Run(async () =>
         {

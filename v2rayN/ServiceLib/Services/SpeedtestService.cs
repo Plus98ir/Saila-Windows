@@ -115,6 +115,15 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                         ct);
                     break;
             }
+
+            // Saila: real-ping rounds go to the panel's operator report; a TCP ping does not show a config works.
+            if (actionType is ESpeedActionType.Realping or ESpeedActionType.Mixedtest)
+            {
+                await SailaReporter.Instance.RecordRound(_config, lstSelected
+                    .Where(it => it.Profile != null && completedIds.ContainsKey(it.IndexId))
+                    .Select(it => (it.Profile!, ProfileExManager.Instance.GetTestDelay(it.IndexId)))
+                    .ToList());
+            }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {

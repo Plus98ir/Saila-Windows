@@ -5645,6 +5645,18 @@ namespace ServiceLib.Resx {
             }
         }
 
+        public static string saila_reports {
+            get {
+                return ResourceManager.GetString("saila_reports", resourceCulture) ?? "saila_reports";
+            }
+        }
+
+        public static string saila_reports_summary {
+            get {
+                return ResourceManager.GetString("saila_reports_summary", resourceCulture) ?? "saila_reports_summary";
+            }
+        }
+
         public static string saila_auto_routing_summary {
             get {
                 return ResourceManager.GetString("saila_auto_routing_summary", resourceCulture) ?? "saila_auto_routing_summary";

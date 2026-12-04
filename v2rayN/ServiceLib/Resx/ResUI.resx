@@ -2084,6 +2084,12 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_auto_routing" xml:space="preserve">
     <value>Auto routing</value>
   </data>
+  <data name="saila_reports" xml:space="preserve">
+    <value>Send network reports</value>
+  </data>
+  <data name="saila_reports_summary" xml:space="preserve">
+    <value>Tell your provider which servers work on your internet (ISP name and test results only; no IP, no account data)</value>
+  </data>
   <data name="saila_auto_routing_summary" xml:space="preserve">
     <value>Picks routing from your country (Iran: Iranian sites direct)</value>
   </data>
