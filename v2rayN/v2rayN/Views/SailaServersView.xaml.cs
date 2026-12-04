@@ -788,6 +788,8 @@ public partial class SailaServersView : UserControl
         try
         {
             await vm.UpdateSubscriptionProcess(string.Empty, false);
+            // The update leaves every server untested: show the subscription's order again.
+            _sortedByPing = false;
             await LoadServersAsync();
         }
         finally
