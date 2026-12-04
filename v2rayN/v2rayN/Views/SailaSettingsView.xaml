@@ -126,6 +126,25 @@
 
                     <Separator x:Name="sep1" Background="#20FFFFFF" Margin="0,0,0,12" />
 
+                    <!-- Auto-switch (Saila): when the current server stops working, move to a working one -->
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock x:Name="txtAutoSwitchLabel" Text="{x:Static resx:ResUI.saila_auto_switch}" FontSize="13" Foreground="#FFFFFF" />
+                            <TextBlock x:Name="txtAutoSwitchHint" Text="{x:Static resx:ResUI.saila_auto_switch_summary}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,2,8,0" />
+                        </StackPanel>
+                        <ToggleButton
+                            Grid.Column="1"
+                            x:Name="togAutoSwitch"
+                            Cursor="Hand"
+                            Click="TogAutoSwitch_Click" />
+                    </Grid>
+
+                    <Separator x:Name="sepAutoSwitch" Background="#20FFFFFF" Margin="0,0,0,12" />
+
                     <!-- Auto routing (Saila): routing from the user's country -->
                     <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions>

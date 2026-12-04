@@ -603,14 +603,20 @@ public partial class SailaServersView : UserControl
                 if (mw.IsWide)
                 {
                     // The list stays open beside home: move the highlight.
-                    foreach (var it in _allItems)
-                    {
-                        it.IsActive = it.Model.IndexId == item.Model.IndexId;
-                    }
-                    ApplyThemeStyle();
+                    MarkActive(item.Model.IndexId);
                 }
             }
         }
+    }
+
+    /// <summary>Moves the highlight to the server now in use (a row click, or Saila's auto-switch).</summary>
+    public void MarkActive(string indexId)
+    {
+        foreach (var it in _allItems)
+        {
+            it.IsActive = it.Model.IndexId == indexId;
+        }
+        ApplyThemeStyle();
     }
 
     private async void MenuEdit_Click(object sender, RoutedEventArgs e)

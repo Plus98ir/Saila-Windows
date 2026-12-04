@@ -34,6 +34,7 @@ public partial class MainWindow
         };
 
         _config = AppManager.Instance.Config;
+        SailaAutoSwitch.Start();
         ThreadPool.RegisterWaitForSingleObject(App.ProgramStarted, OnProgramStarted, null, -1, false);
 
         App.Current.SessionEnding += Current_SessionEnding;

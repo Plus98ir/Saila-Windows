@@ -1949,6 +1949,15 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_about" xml:space="preserve">
     <value>درباره</value>
   </data>
+  <data name="saila_auto_switch" xml:space="preserve">
+    <value>سوییچ خودکار</value>
+  </data>
+  <data name="saila_auto_switch_summary" xml:space="preserve">
+    <value>اگر سرور فعلی از کار افتاد، خودکار به یک سرور سالم وصل شود</value>
+  </data>
+  <data name="saila_switched_to" xml:space="preserve">
+    <value>سوییچ شد به {0}</value>
+  </data>
   <data name="saila_auto_routing" xml:space="preserve">
     <value>مسیریابی خودکار</value>
   </data>

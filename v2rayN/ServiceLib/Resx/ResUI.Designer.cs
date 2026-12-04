@@ -5639,6 +5639,24 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("saila_mode_tun", resourceCulture) ?? "saila_mode_tun";
             }
         }
+        public static string saila_auto_switch {
+            get {
+                return ResourceManager.GetString("saila_auto_switch", resourceCulture) ?? "saila_auto_switch";
+            }
+        }
+
+        public static string saila_auto_switch_summary {
+            get {
+                return ResourceManager.GetString("saila_auto_switch_summary", resourceCulture) ?? "saila_auto_switch_summary";
+            }
+        }
+
+        public static string saila_switched_to {
+            get {
+                return ResourceManager.GetString("saila_switched_to", resourceCulture) ?? "saila_switched_to";
+            }
+        }
+
         public static string saila_auto_routing {
             get {
                 return ResourceManager.GetString("saila_auto_routing", resourceCulture) ?? "saila_auto_routing";

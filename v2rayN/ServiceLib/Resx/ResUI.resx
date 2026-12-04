@@ -2081,6 +2081,15 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_about" xml:space="preserve">
     <value>About</value>
   </data>
+  <data name="saila_auto_switch" xml:space="preserve">
+    <value>Auto-switch</value>
+  </data>
+  <data name="saila_auto_switch_summary" xml:space="preserve">
+    <value>When the current server stops working, switch to a working one by itself</value>
+  </data>
+  <data name="saila_switched_to" xml:space="preserve">
+    <value>Switched to {0}</value>
+  </data>
   <data name="saila_auto_routing" xml:space="preserve">
     <value>Auto routing</value>
   </data>

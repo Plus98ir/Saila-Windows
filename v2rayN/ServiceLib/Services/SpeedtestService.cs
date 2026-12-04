@@ -8,6 +8,10 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
     private readonly Config? _config = config;
     private readonly Func<SpeedTestResult, Task>? _updateFunc = updateFunc;
     private readonly Lock _runLock = new();
+    private static int _activeRuns;
+
+    /// <summary>Test runs in progress in this app; Saila's auto-switch waits while one runs (test ports would clash).</summary>
+    public static int ActiveRuns => Volatile.Read(ref _activeRuns);
     private readonly List<CancellationTokenSource> _runCtsList = [];
     private readonly int _speedTestPageSize = config.SpeedTestItem.SpeedTestPageSize ?? Global.SpeedTestPageSize;
     private readonly TimeSpan _delayInterval = TimeSpan.FromSeconds(config.SpeedTestItem.SpeedTestDelayInterval ?? 1);
@@ -57,6 +61,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
 
     private async Task RunLoopAsync(ESpeedActionType actionType, List<ProfileItem> selecteds, CancellationTokenSource runCts)
     {
+        Interlocked.Increment(ref _activeRuns);
         try
         {
             await RunAsync(actionType, selecteds, runCts.Token);
@@ -67,6 +72,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         }
         finally
         {
+            Interlocked.Decrement(ref _activeRuns);
             try
             {
                 await ProfileExManager.Instance.SaveTo();
