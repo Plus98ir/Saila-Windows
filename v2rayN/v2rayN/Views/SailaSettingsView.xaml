@@ -337,6 +337,27 @@
                         TextChanged="TxtCustomUA_TextChanged"
                         materialDesign:HintAssist.Hint="Custom User-Agent string…" />
 
+                    <Separator x:Name="sepSendHwid" Background="#20FFFFFF" Margin="0,12,0,12" />
+
+                    <!-- Send HWID toggle -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock x:Name="txtSendHwidLabel" Text="{x:Static resx:ResUI.saila_send_hwid}" FontSize="13" Foreground="#FFFFFF" />
+                            <TextBlock x:Name="txtSendHwidHint" Text="{x:Static resx:ResUI.saila_send_hwid_hint}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,2,8,0" />
+                        </StackPanel>
+                        <ToggleButton
+                            Grid.Column="1"
+                            x:Name="togSendHwid"
+                            AutomationProperties.Name="Send HWID"
+                            Cursor="Hand"
+                            Checked="TogSendHwid_Changed"
+                            Unchecked="TogSendHwid_Changed" />
+                    </Grid>
+
                     <Separator x:Name="sepShowAll" Background="#20FFFFFF" Margin="0,12,0,12" />
 
                     <!-- Servers page: the "All" chip on or off -->
@@ -413,6 +434,24 @@
 
                     <!-- About Info -->
                     <StackPanel HorizontalAlignment="Center">
+                        <TextBlock
+                            x:Name="txtAboutDev"
+                            FontSize="11.5"
+                            TextWrapping="Wrap"
+                            Foreground="#94A3B8"
+                            HorizontalAlignment="Center"
+                            TextAlignment="Center"
+                            Margin="0,0,0,4">
+                            <Run Text="{x:Static resx:ResUI.saila_about_developer}" />
+                            <Run Text=" · " />
+                            <Hyperlink
+                                x:Name="linkAboutSite"
+                                NavigateUri="https://corenetbase.com/Saila"
+                                RequestNavigate="LinkAboutSite_RequestNavigate"
+                                Foreground="#7AB0FF">
+                                <Run Text="corenetbase.com/Saila" />
+                            </Hyperlink>
+                        </TextBlock>
                         <TextBlock
                             x:Name="txtAbout"
                             Text="Saila · Based on v2rayN by 2dust and Xray-core · GPL-3.0"

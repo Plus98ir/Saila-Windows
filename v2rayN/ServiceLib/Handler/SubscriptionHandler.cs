@@ -31,7 +31,7 @@ public static class SubscriptionHandler
                 }
 
                 // Create download handler
-                var downloadHandle = CreateDownloadHandler(item, hashCode, updateFunc);
+                var downloadHandle = CreateDownloadHandler(config, item, hashCode, updateFunc);
                 await updateFunc?.Invoke(false, $"{hashCode}{ResUI.MsgStartGettingSubscriptions}");
 
                 // Get all subscription content (main subscription + additional subscriptions)
@@ -160,11 +160,16 @@ public static class SubscriptionHandler
         return true;
     }
 
-    private static DownloadService CreateDownloadHandler(SubItem item, string hashCode, Func<bool, string, Task> updateFunc)
+    private static DownloadService CreateDownloadHandler(Config config, SubItem item, string hashCode, Func<bool, string, Task> updateFunc)
     {
         if (!HttpRequestHeadersHelper.TryParse(item.RequestHeaders, out var requestHeaders))
         {
             throw new FormatException(ResUI.SubRequestHeadersInvalid);
+        }
+
+        if (config.UiItem.SailaSendHwid)
+        {
+            HwidHelper.ApplyDefaults(requestHeaders);
         }
 
         var downloadHandle = new DownloadService

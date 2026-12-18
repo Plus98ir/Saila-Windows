@@ -2120,4 +2120,13 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_show_all_chip_hint" xml:space="preserve">
     <value>Servers page: one chip with the servers of every subscription</value>
   </data>
+  <data name="saila_send_hwid" xml:space="preserve">
+    <value>Send HWID</value>
+  </data>
+  <data name="saila_send_hwid_hint" xml:space="preserve">
+    <value>Send device ID and model headers (x-hwid) when updating subscriptions</value>
+  </data>
+  <data name="saila_about_developer" xml:space="preserve">
+    <value>Developer: Sadeq (Plus98ir)</value>
+  </data>
 </root>

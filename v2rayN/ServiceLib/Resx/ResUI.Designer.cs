@@ -5780,5 +5780,20 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("saila_sub_move_later", resourceCulture) ?? "saila_sub_move_later";
             }
         }
+        public static string saila_send_hwid {
+            get {
+                return ResourceManager.GetString("saila_send_hwid", resourceCulture) ?? "saila_send_hwid";
+            }
+        }
+        public static string saila_send_hwid_hint {
+            get {
+                return ResourceManager.GetString("saila_send_hwid_hint", resourceCulture) ?? "saila_send_hwid_hint";
+            }
+        }
+        public static string saila_about_developer {
+            get {
+                return ResourceManager.GetString("saila_about_developer", resourceCulture) ?? "saila_about_developer";
+            }
+        }
     }
 }

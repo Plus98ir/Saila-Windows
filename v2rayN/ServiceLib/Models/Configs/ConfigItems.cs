@@ -112,6 +112,8 @@ public class UIItem
     public int SailaServerColumns { get; set; } = 1;
     // Servers page: the "All" chip in front of the subscription chips.
     public bool SailaShowAllChip { get; set; } = true;
+    // Send standard HWID headers (x-hwid, x-device-os, x-ver-os, x-device-model) on subscription updates.
+    public bool SailaSendHwid { get; set; } = true;
     // Window: two panes (power + list) or one; each keeps its own width, the height is shared.
     public bool SailaPaneOpen { get; set; } = true;
     public int SailaWideWidth { get; set; } = 1180;

@@ -1988,4 +1988,13 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_show_all_chip_hint" xml:space="preserve">
     <value>صفحهٔ سرورها: یک دکمه با سرورهای همهٔ اشتراک‌ها</value>
   </data>
+  <data name="saila_send_hwid" xml:space="preserve">
+    <value>ارسال HWID</value>
+  </data>
+  <data name="saila_send_hwid_hint" xml:space="preserve">
+    <value>ارسال شناسه و مدل دستگاه (x-hwid) هنگام به‌روزرسانی اشتراک</value>
+  </data>
+  <data name="saila_about_developer" xml:space="preserve">
+    <value>توسعه‌دهنده: صادق (Plus98ir)</value>
+  </data>
 </root>

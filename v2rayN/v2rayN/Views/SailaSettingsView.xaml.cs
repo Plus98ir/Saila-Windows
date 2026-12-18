@@ -118,6 +118,7 @@ public partial class SailaSettingsView : UserControl
         togAutoRun.IsChecked = _config.GuiItem.AutoRun;
 
         togShowAll.IsChecked = _config.UiItem.SailaShowAllChip;
+        togSendHwid.IsChecked = _config.UiItem.SailaSendHwid;
 
         // Local Port
         int port = AppManager.Instance.GetLocalPort(EInboundProtocol.socks);
@@ -271,6 +272,23 @@ public partial class SailaSettingsView : UserControl
         {
             await mw.viewServers.LoadServersAsync();
         }
+    }
+
+    private async void TogSendHwid_Changed(object sender, RoutedEventArgs e)
+    {
+        var on = togSendHwid.IsChecked == true;
+        if (_config.UiItem.SailaSendHwid == on)
+        {
+            return;
+        }
+        _config.UiItem.SailaSendHwid = on;
+        await ConfigHandler.SaveConfig(_config);
+    }
+
+    private void LinkAboutSite_RequestNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
+    {
+        ProcUtils.ProcessStart(e.Uri.AbsoluteUri);
+        e.Handled = true;
     }
 
     private void UpdateLookButtons(string activeLook)
@@ -664,6 +682,8 @@ public partial class SailaSettingsView : UserControl
         txtAutoRunLabel.Foreground = textPrimary;
         txtShowAllLabel.Foreground = textPrimary;
         txtShowAllHint.Foreground = textSecondary;
+        txtSendHwidLabel.Foreground = textPrimary;
+        txtSendHwidHint.Foreground = textSecondary;
         txtAutoSwitchLabel.Foreground = textPrimary;
         txtAutoSwitchHint.Foreground = textSecondary;
         txtAutoRoutingLabel.Foreground = textPrimary;
@@ -704,11 +724,14 @@ public partial class SailaSettingsView : UserControl
         sepAutoSwitch.Background = sepBrush;
         sepAutoRouting.Background = sepBrush;
         sep3.Background = sepBrush;
+        sepSendHwid.Background = sepBrush;
         sepShowAll.Background = sepBrush;
         sep4.Background = sepBrush;
         sep5.Background = sepBrush;
         sep7.Background = sepBrush;
 
+        txtAboutDev.Foreground = textSecondary;
+        linkAboutSite.Foreground = accentBrush;
         txtAbout.Foreground = textSecondary;
     }
 }
