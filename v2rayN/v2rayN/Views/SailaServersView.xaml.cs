@@ -790,10 +790,11 @@ public partial class SailaServersView : UserControl
     private async void BtnUpdateSubs_Click(object sender, RoutedEventArgs e)
     {
         if (Application.Current.MainWindow is not MainWindow { ViewModel: { } vm }) return;
+        if (_selectedSubId == NoGroupChipId) return;
         btnUpdateSubs.IsEnabled = false;
         try
         {
-            await vm.UpdateSubscriptionProcess(string.Empty, false);
+            await vm.UpdateSubscriptionProcess(_selectedSubId, false);
             // The update leaves every server untested: show the subscription's order again.
             _sortedByPing = false;
             await LoadServersAsync();
