@@ -35,6 +35,7 @@ public partial class MainWindow
 
         _config = AppManager.Instance.Config;
         SailaAutoSwitch.Start();
+        _ = CleanupUpdateLeftoversAsync();
         ThreadPool.RegisterWaitForSingleObject(App.ProgramStarted, OnProgramStarted, null, -1, false);
 
         App.Current.SessionEnding += Current_SessionEnding;
@@ -234,12 +235,13 @@ public partial class MainWindow
             switch (e.Key)
             {
                 case Key.V:
-                    if (Keyboard.FocusedElement is TextBox)
+                    // Let SailaAddView handle Ctrl+V itself (smart auto-detect into Subscription/Config tabs).
+                    if (_currentPage == SailaPage.Add || Keyboard.FocusedElement is TextBox)
                     {
                         return;
                     }
-                    AddServerViaClipboardAsync().ContinueWith(_ => { });
-
+                    e.Handled = true;
+                    _ = viewServers.PasteFromClipboardAsync();
                     break;
 
                 case Key.S:
@@ -921,6 +923,67 @@ public partial class MainWindow
         {
             ProcUtils.ProcessStart(item.Tag.ToString());
         }
+    }
+
+    // Saila: after an in-app update restarts Saila, AmazTool leaves behind AmazTool.exe.tmp,
+    // the downloaded ~125 MB zip inside guiTemps/, and older builds left root-level xray/geo duplicates.
+    private static async Task CleanupUpdateLeftoversAsync()
+    {
+        await Task.Delay(3000);
+        await Task.Run(() =>
+        {
+            var baseDir = Utils.StartupPath();
+
+            // 1. Leftover AmazTool.exe.tmp from self-upgrade
+            try
+            {
+                var tmpTool = Path.Combine(baseDir, "AmazTool.exe.tmp");
+                if (File.Exists(tmpTool))
+                {
+                    File.Delete(tmpTool);
+                }
+            }
+            catch { }
+
+            // 2. Downloaded update archives in guiTemps/
+            try
+            {
+                var tempDir = Utils.GetTempPath();
+                if (Directory.Exists(tempDir))
+                {
+                    foreach (var file in Directory.GetFiles(tempDir))
+                    {
+                        try { File.Delete(file); } catch { }
+                    }
+                }
+            }
+            catch { }
+
+            // 3. Legacy root-level duplicates (only if the active bin/ copies exist)
+            try
+            {
+                if (File.Exists(Path.Combine(baseDir, "bin", "xray", "xray.exe")))
+                {
+                    var oldXrayDir = Path.Combine(baseDir, "xray");
+                    if (Directory.Exists(oldXrayDir))
+                    {
+                        Directory.Delete(oldXrayDir, true);
+                    }
+                }
+                foreach (var dat in new[] { "geoip.dat", "geosite.dat" })
+                {
+                    if (File.Exists(Path.Combine(baseDir, "bin", dat)))
+                    {
+                        var oldDat = Path.Combine(baseDir, dat);
+                        if (File.Exists(oldDat))
+                        {
+                            File.Delete(oldDat);
+                        }
+                    }
+                }
+            }
+            catch { }
+        });
     }
 
     #endregion UI

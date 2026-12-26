@@ -288,7 +288,9 @@ public partial class SailaServersView : UserControl
             }
             if (hasUngrouped)
             {
-                panelChips.Children.Add(CreateChip(ResUI.saila_no_group, NoGroupChipId, _selectedSubId == NoGroupChipId, accentBrush, look));
+                var btnNoGroup = CreateChip(ResUI.saila_no_group, NoGroupChipId, _selectedSubId == NoGroupChipId, accentBrush, look);
+                btnNoGroup.ContextMenu = BuildNoGroupContextMenu();
+                panelChips.Children.Add(btnNoGroup);
             }
         }
 
@@ -409,6 +411,151 @@ public partial class SailaServersView : UserControl
     public void SelectSub(string subId)
     {
         _selectedSubId = subId ?? string.Empty;
+    }
+
+    /// <summary>Instant Ctrl+V paste on Servers/Home: pastes into the currently selected group (or adds a subscription URL).</summary>
+    public async Task PasteFromClipboardAsync()
+    {
+        var rawText = WindowsUtils.GetClipboardData()?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(rawText))
+        {
+            return;
+        }
+
+        // Single-line HTTP/HTTPS URL -> add/update as subscription
+        if (!rawText.Contains('\n') && !rawText.Contains('\r')
+            && Uri.TryCreate(rawText, UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+        {
+            var existingSubs = await AppManager.Instance.SubItems();
+            var existing = existingSubs?.FirstOrDefault(s =>
+                string.Equals((s.Url ?? string.Empty).Trim(), rawText, StringComparison.OrdinalIgnoreCase));
+
+            string targetSubId;
+            if (existing != null)
+            {
+                targetSubId = existing.Id;
+            }
+            else
+            {
+                var subItem = new SubItem
+                {
+                    Id = Utils.GetGuid(false),
+                    Url = rawText,
+                    Remarks = uri.Host,
+                    Enabled = true
+                };
+                await ConfigHandler.AddSubItem(_config, subItem);
+                targetSubId = subItem.Id;
+            }
+
+            _selectedSubId = targetSubId;
+            if (Application.Current.MainWindow is MainWindow mw && mw.ViewModel != null)
+            {
+                await mw.ViewModel.UpdateSubscriptionProcess(targetSubId, false);
+            }
+            NoticeManager.Instance.Enqueue(ResUI.saila_add_success);
+            await LoadServersAsync();
+            return;
+        }
+
+        // Config links -> paste directly into the currently selected group (isSub: false so sub updates keep them)
+        var groupId = SelectedSubId;
+        var count = await ConfigHandler.AddBatchServers(_config, rawText, groupId, false);
+        if (count > 0)
+        {
+            NoticeManager.Instance.Enqueue($"{ResUI.saila_add_success} ({count})");
+            await LoadServersAsync();
+        }
+        else
+        {
+            NoticeManager.Instance.Enqueue(ResUI.saila_add_failed);
+        }
+    }
+
+    private ContextMenu BuildNoGroupContextMenu()
+    {
+        var menu = new ContextMenu { Style = (Style)FindResource("DefContextMenu") };
+
+        var renameItem = CreateMenuItem(ResUI.saila_nogroup_rename, MaterialDesignThemes.Wpf.PackIconKind.PencilOutline);
+        renameItem.Click += async (_, _) => await ConvertNoGroupToGroupAsync();
+        menu.Items.Add(renameItem);
+
+        menu.Items.Add(new Separator());
+
+        var deleteBrush = new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44));
+        var deleteAllItem = CreateMenuItem(ResUI.saila_nogroup_delete_all, MaterialDesignThemes.Wpf.PackIconKind.DeleteOutline, deleteBrush);
+        deleteAllItem.Click += async (_, _) => await DeleteAllNoGroupAsync();
+        menu.Items.Add(deleteAllItem);
+
+        return menu;
+    }
+
+    private async Task<List<ProfileItem>> GetUngroupedProfilesAsync()
+    {
+        var subIds = (await AppManager.Instance.SubItems() ?? []).Select(t => t.Id).ToHashSet();
+        var models = (await AppManager.Instance.ProfileModels(string.Empty, string.Empty) ?? [])
+            .Where(t => t.Subid.IsNullOrEmpty() || !subIds.Contains(t.Subid))
+            .ToList();
+        var profiles = new List<ProfileItem>();
+        foreach (var m in models)
+        {
+            var p = await AppManager.Instance.GetProfileItem(m.IndexId);
+            if (p != null)
+            {
+                profiles.Add(p);
+            }
+        }
+        return profiles;
+    }
+
+    private async Task ConvertNoGroupToGroupAsync()
+    {
+        if (Application.Current.MainWindow is not MainWindow mw)
+        {
+            return;
+        }
+        var ungrouped = await GetUngroupedProfilesAsync();
+        var vm = new SubEditViewModel(new SubItem { Remarks = "Custom", Enabled = true });
+        var saved = await mw.ShowEditPageAsync(vm);
+        if (saved && vm.SelectedSource.Id.IsNotEmpty())
+        {
+            if (ungrouped.Count > 0)
+            {
+                foreach (var p in ungrouped)
+                {
+                    p.IsSub = false;
+                }
+                await ConfigHandler.MoveToGroup(_config, ungrouped, vm.SelectedSource.Id);
+            }
+            _selectedSubId = vm.SelectedSource.Id;
+            mw.NavigateTo(SailaPage.Servers);
+        }
+        await AfterSubsChangedAsync(mw);
+    }
+
+    private async Task DeleteAllNoGroupAsync()
+    {
+        var ungrouped = await GetUngroupedProfilesAsync();
+        if (ungrouped.Count == 0)
+        {
+            return;
+        }
+        var answer = MessageBox.Show(
+            string.Format(ResUI.saila_sub_delete_dialog, ResUI.saila_no_group),
+            ResUI.saila_nogroup_delete_all,
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes)
+        {
+            return;
+        }
+        await ConfigHandler.RemoveServers(_config, ungrouped);
+        NoticeManager.Instance.Enqueue(ResUI.OperationSuccess);
+        if (Application.Current.MainWindow is MainWindow mw)
+        {
+            await AfterSubsChangedAsync(mw);
+        }
     }
 
     // Saila: press a subscription chip and drag it onto another one to change the order (saved in SubItem.Sort).
@@ -814,11 +961,32 @@ public partial class SailaServersView : UserControl
     {
         if (sender is MenuItem mi && mi.DataContext is ServerDisplayItem item)
         {
-            if (Application.Current.MainWindow is MainWindow mw && mw.ViewModel?.ProfilesViewModel != null)
+            var answer = MessageBox.Show(
+                ResUI.RemoveServer,
+                ResUI.saila_delete_server,
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+            if (answer != MessageBoxResult.Yes)
             {
-                mw.ViewModel.ProfilesViewModel.SelectedProfile = item.Model;
-                await mw.ViewModel.ProfilesViewModel.RemoveServerAsync();
-                await LoadServersAsync();
+                return;
+            }
+            var profile = await AppManager.Instance.GetProfileItem(item.Model.IndexId);
+            if (profile == null)
+            {
+                return;
+            }
+            var wasActive = profile.IndexId == _config.IndexId;
+            await ConfigHandler.RemoveServers(_config, [profile]);
+            NoticeManager.Instance.Enqueue(ResUI.OperationSuccess);
+            await LoadServersAsync();
+            if (Application.Current.MainWindow is MainWindow mw)
+            {
+                if (wasActive)
+                {
+                    await ConfigHandler.GetDefaultServer(_config);
+                    mw.ViewModel?.Reload();
+                }
+                await mw.viewHome.RefreshServerInfoAsync();
             }
         }
     }

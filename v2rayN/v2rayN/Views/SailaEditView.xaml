@@ -545,7 +545,7 @@
                         HorizontalAlignment="Left"
                         VerticalAlignment="Center"
                         StaysOpen="True"
-                        Style="{StaticResource MaterialDesignToolForegroundPopupBox}">
+                        Style="{StaticResource SailaPopupBox}">
                         <StackPanel>
                             <TextBlock
                                 Margin="{StaticResource Margin4}"
@@ -1411,7 +1411,7 @@
                         HorizontalAlignment="Left"
                         VerticalAlignment="Center"
                         StaysOpen="True"
-                        Style="{StaticResource MaterialDesignToolForegroundPopupBox}">
+                        Style="{StaticResource SailaPopupBox}">
                         <StackPanel>
                             <TextBox
                                 x:Name="txtFinalmask"
@@ -1588,7 +1588,7 @@
                             HorizontalAlignment="Left"
                             VerticalAlignment="Center"
                             StaysOpen="True"
-                            Style="{StaticResource MaterialDesignToolForegroundPopupBox}">
+                            Style="{StaticResource SailaPopupBox}">
                             <StackPanel>
                                 <TextBlock
                                     Width="400"

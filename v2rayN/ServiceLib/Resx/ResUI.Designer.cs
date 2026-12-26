@@ -5895,5 +5895,15 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("saila_invalid_sub_url", resourceCulture) ?? "Please enter a valid http:// or https:// subscription link";
             }
         }
+        public static string saila_nogroup_rename {
+            get {
+                return ResourceManager.GetString("saila_nogroup_rename", resourceCulture) ?? "Save as group / Rename";
+            }
+        }
+        public static string saila_nogroup_delete_all {
+            get {
+                return ResourceManager.GetString("saila_nogroup_delete_all", resourceCulture) ?? "Delete all";
+            }
+        }
     }
 }

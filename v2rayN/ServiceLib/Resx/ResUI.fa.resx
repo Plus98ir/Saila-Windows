@@ -2057,4 +2057,10 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_invalid_sub_url" xml:space="preserve">
     <value>لطفاً یک لینک اشتراک معتبر http:// یا https:// وارد کنید</value>
   </data>
+  <data name="saila_nogroup_rename" xml:space="preserve">
+    <value>تغییر نام / ذخیره به عنوان گروه</value>
+  </data>
+  <data name="saila_nogroup_delete_all" xml:space="preserve">
+    <value>حذف همه</value>
+  </data>
 </root>

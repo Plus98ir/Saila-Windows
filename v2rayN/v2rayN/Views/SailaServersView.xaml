@@ -244,13 +244,28 @@
                                             BorderThickness="{Binding CardBorderThickness}">
                                             <Border.ContextMenu>
                                                 <ContextMenu Style="{StaticResource DefContextMenu}">
-                                                    <MenuItem Header="{x:Static resx:ResUI.saila_edit_server}" Click="MenuEdit_Click" />
-                                                    <MenuItem Header="{x:Static resx:ResUI.saila_copy_share}" Click="MenuShare_Click" />
+                                                    <MenuItem Header="{x:Static resx:ResUI.saila_edit_server}" Click="MenuEdit_Click">
+                                                        <MenuItem.Icon>
+                                                            <materialDesign:PackIcon Kind="PencilOutline" Width="15" Height="15" />
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
+                                                    <MenuItem Header="{x:Static resx:ResUI.saila_copy_share}" Click="MenuShare_Click">
+                                                        <MenuItem.Icon>
+                                                            <materialDesign:PackIcon Kind="ContentCopy" Width="15" Height="15" />
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
                                                     <MenuItem Header="{x:Static resx:ResUI.menuMoveToGroup}" SubmenuOpened="MenuMove_SubmenuOpened">
+                                                        <MenuItem.Icon>
+                                                            <materialDesign:PackIcon Kind="FolderSwapOutline" Width="15" Height="15" />
+                                                        </MenuItem.Icon>
                                                         <MenuItem Header="…" />
                                                     </MenuItem>
                                                     <Separator />
-                                                    <MenuItem Header="{x:Static resx:ResUI.saila_delete_server}" Click="MenuDelete_Click" />
+                                                    <MenuItem Header="{x:Static resx:ResUI.saila_delete_server}" Foreground="#EF4444" Click="MenuDelete_Click">
+                                                        <MenuItem.Icon>
+                                                            <materialDesign:PackIcon Kind="DeleteOutline" Width="15" Height="15" Foreground="#EF4444" />
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
                                                 </ContextMenu>
                                             </Border.ContextMenu>
                                             <Grid>

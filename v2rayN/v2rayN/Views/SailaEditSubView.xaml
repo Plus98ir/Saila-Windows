@@ -120,7 +120,7 @@
                                 Foreground="{DynamicResource SailaEditText}"
                                 HorizontalAlignment="Left"
                                 StaysOpen="True"
-                                Style="{StaticResource MaterialDesignToolForegroundPopupBox}">
+                                Style="{StaticResource SailaPopupBox}">
                                 <StackPanel>
                                     <TextBlock
                                         Margin="{StaticResource Margin4}"

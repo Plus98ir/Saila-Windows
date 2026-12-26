@@ -2189,4 +2189,10 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_invalid_sub_url" xml:space="preserve">
     <value>Please enter a valid http:// or https:// subscription link</value>
   </data>
+  <data name="saila_nogroup_rename" xml:space="preserve">
+    <value>Save as group / Rename</value>
+  </data>
+  <data name="saila_nogroup_delete_all" xml:space="preserve">
+    <value>Delete all</value>
+  </data>
 </root>

@@ -177,7 +177,7 @@
                             DisplayMemberPath="Remarks"
                             FontSize="12"
                             Foreground="#FFFFFF"
-                            Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+                            Style="{StaticResource SailaComboBoxStyle}"
                             SelectionChanged="CmbRouting_SelectionChanged" />
                     </Grid>
 
@@ -283,7 +283,7 @@
                             SelectedValuePath="Value"
                             FontSize="12"
                             Foreground="#FFFFFF"
-                            Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+                            Style="{StaticResource SailaComboBoxStyle}"
                             SelectionChanged="CmbLanguage_SelectionChanged" />
                     </Grid>
                 </StackPanel>
@@ -319,7 +319,7 @@
                             x:Name="cmbUserAgent"
                             FontSize="12"
                             Foreground="#FFFFFF"
-                            Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+                            Style="{StaticResource SailaComboBoxStyle}"
                             SelectionChanged="CmbUserAgent_SelectionChanged">
                             <ComboBoxItem Content="Saila (default)" Tag="Saila" />
                             <ComboBoxItem Content="v2rayN" Tag="v2rayN" />

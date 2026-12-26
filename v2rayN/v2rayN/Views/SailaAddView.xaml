@@ -492,7 +492,7 @@
                                     FontSize="13"
                                     VerticalAlignment="Center"
                                     BorderThickness="0"
-                                    materialDesign:TextFieldAssist.DecorationVisibility="Collapsed" />
+                                    Style="{StaticResource SailaComboBoxStyle}" />
                             </Border>
                         </Grid>
 
