@@ -334,7 +334,6 @@
                                         BorderThickness="1"
                                         CornerRadius="14">
                                         <Border.Resources>
-                                            <Style BasedOn="{StaticResource SailaMenuItemStyle}" TargetType="{x:Type MenuItem}" />
                                             <Style BasedOn="{StaticResource SailaMenuSeparatorStyle}" TargetType="{x:Type Separator}" />
                                         </Border.Resources>
                                         <Border.Effect>
@@ -400,10 +399,6 @@
                                 BorderBrush="{DynamicResource SailaPopupBorder}"
                                 BorderThickness="1"
                                 CornerRadius="14">
-                                <Border.Resources>
-                                    <Style BasedOn="{StaticResource SailaMenuItemStyle}" TargetType="{x:Type MenuItem}" />
-                                    <Style BasedOn="{StaticResource SailaMenuSeparatorStyle}" TargetType="{x:Type Separator}" />
-                                </Border.Resources>
                                 <Border.Effect>
                                     <DropShadowEffect
                                         BlurRadius="20"
