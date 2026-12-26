@@ -53,11 +53,13 @@
                     <Grid>
                         <ToggleButton
                             x:Name="PART_Toggle"
+                            Style="{x:Null}"
                             Width="30"
                             Height="30"
                             Cursor="Hand"
                             Foreground="{TemplateBinding Foreground}"
-                            IsChecked="{Binding IsPopupOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                            IsChecked="{Binding IsPopupOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                            OverridesDefaultStyle="True">
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
                                     <Border x:Name="Bd" Background="Transparent" CornerRadius="15">
