@@ -7,8 +7,10 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
     d:DesignHeight="850"
-    d:DesignWidth="480"
+    d:DesignWidth="520"
     Background="Transparent"
+    Focusable="True"
+    PreviewKeyDown="SailaAddView_PreviewKeyDown"
     mc:Ignorable="d">
 
     <ScrollViewer
@@ -17,18 +19,17 @@
         Focusable="False">
         <Grid x:Name="rootPage" HorizontalAlignment="Stretch" Margin="16,14,16,104">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" /> <!-- Header -->
-                <RowDefinition Height="Auto" /> <!-- Card -->
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- 1. Header: Back Arrow, Title -->
-            <Grid x:Name="gridHeader" Grid.Row="0" Margin="0,4,0,16">
+            <!-- 1. Header: Back Arrow (narrow mode), Title -->
+            <Grid x:Name="gridHeader" Grid.Row="0" Margin="0,4,0,14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Back to Home -->
                 <Button
                     Grid.Column="0"
                     Width="38"
@@ -53,158 +54,389 @@
                     </Button.Template>
                 </Button>
 
-                <!-- Title -->
                 <TextBlock
                     Grid.Column="1"
                     x:Name="txtTitle"
                     Margin="12,0,0,0"
-                    Text="{x:Static resx:ResUI.saila_add_title}"
+                    Text="{x:Static resx:ResUI.saila_add}"
                     FontSize="18"
                     FontWeight="Bold"
                     Foreground="#FFFFFF"
                     VerticalAlignment="Center" />
             </Grid>
 
-            <!-- 2. Card with Multiline Box & Buttons -->
+            <!-- 2. Main Card -->
             <Border
                 Grid.Row="1"
                 x:Name="cardMain"
+                MaxWidth="560"
                 CornerRadius="24"
-                Padding="18"
-                Background="#C016203E"
-                BorderBrush="#3582A0FF"
+                Padding="20"
+                Background="#141519"
+                BorderBrush="#2A2C33"
                 BorderThickness="1">
                 <StackPanel>
-                    <!-- Target group for pasted configs (a subscription link makes its own) -->
-                    <Grid Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="txtGroupLabel" Margin="0,0,12,0" VerticalAlignment="Center" FontSize="13" Text="{x:Static resx:ResUI.saila_add_to}" />
-                        <ComboBox
-                            x:Name="cmbGroup"
-                            Grid.Column="1"
-                            DisplayMemberPath="Remarks"
-                            FontSize="13"
-                            Style="{StaticResource MaterialDesignFloatingHintComboBox}" />
-                        <Button
-                            x:Name="btnSubAdd"
-                            Grid.Column="2"
-                            Height="32"
-                            Margin="12,0,0,0"
-                            Padding="12,0"
-                            Cursor="Hand"
-                            Click="BtnSubAdd_Click"
-                            Style="{StaticResource MaterialDesignFlatButton}" />
-                    </Grid>
-                    <!-- Input Box -->
+                    <!-- Wide-mode Card Title -->
+                    <TextBlock
+                        x:Name="txtCardTitle"
+                        Text="{x:Static resx:ResUI.saila_add}"
+                        FontSize="20"
+                        FontWeight="Bold"
+                        Foreground="#FFFFFF"
+                        Margin="0,0,0,14"
+                        Visibility="Collapsed" />
+
+                    <!-- Segmented Pill Switcher: Subscription | Config -->
                     <Border
-                        x:Name="borderInput"
-                        CornerRadius="16"
-                        Background="#25FFFFFF"
-                        BorderBrush="#35FFFFFF"
-                        BorderThickness="1"
-                        Padding="12,10">
-                        <TextBox
-                            x:Name="txtInput"
-                            Height="180"
-                            VerticalScrollBarVisibility="Auto"
-                            HorizontalScrollBarVisibility="Disabled"
-                            TextWrapping="Wrap"
-                            AcceptsReturn="True"
-                            FontSize="13"
-                            Foreground="#FFFFFF"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            materialDesign:HintAssist.Hint="{x:Static resx:ResUI.saila_paste_hint}"
-                            materialDesign:HintAssist.Foreground="#94A3B8" />
+                        x:Name="borderTabs"
+                        CornerRadius="20"
+                        Padding="4"
+                        Margin="0,0,0,18"
+                        Background="#1F222A"
+                        BorderBrush="#2A2C33"
+                        BorderThickness="1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Button
+                                x:Name="btnTabSub"
+                                Grid.Column="0"
+                                Height="34"
+                                Cursor="Hand"
+                                Click="BtnTabSub_Click"
+                                Style="{StaticResource MaterialDesignFlatButton}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="borderTabSub" CornerRadius="17" Background="{TemplateBinding Background}">
+                                            <TextBlock
+                                                x:Name="txtTabSub"
+                                                Text="{x:Static resx:ResUI.saila_tab_subscription}"
+                                                FontSize="13"
+                                                FontWeight="SemiBold"
+                                                Foreground="{TemplateBinding Foreground}"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
+                            <Button
+                                x:Name="btnTabConfig"
+                                Grid.Column="1"
+                                Height="34"
+                                Cursor="Hand"
+                                Click="BtnTabConfig_Click"
+                                Style="{StaticResource MaterialDesignFlatButton}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="borderTabConfig" CornerRadius="17" Background="{TemplateBinding Background}">
+                                            <TextBlock
+                                                x:Name="txtTabConfig"
+                                                Text="{x:Static resx:ResUI.saila_tab_config}"
+                                                FontSize="13"
+                                                FontWeight="SemiBold"
+                                                Foreground="{TemplateBinding Foreground}"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </Grid>
                     </Border>
 
-                    <!-- Feedback status line -->
-                    <TextBlock
-                        x:Name="txtFeedback"
-                        Text=""
-                        Height="22"
-                        Margin="0,8,0,4"
-                        FontSize="13"
-                        FontWeight="SemiBold"
-                        HorizontalAlignment="Center" />
+                    <!-- TAB 1: SUBSCRIPTION -->
+                    <StackPanel x:Name="panelSub" Visibility="Visible">
+                        <!-- Name (optional) -->
+                        <TextBlock
+                            x:Name="txtSubNameLabel"
+                            Text="{x:Static resx:ResUI.saila_sub_name_label}"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="#94A3B8"
+                            Margin="2,0,0,6" />
+                        <Border
+                            x:Name="borderSubName"
+                            Height="42"
+                            CornerRadius="14"
+                            Padding="14,0"
+                            Margin="0,0,0,14"
+                            Background="#1F222A"
+                            BorderBrush="#2A2C33"
+                            BorderThickness="1">
+                            <TextBox
+                                x:Name="txtSubName"
+                                VerticalAlignment="Center"
+                                FontSize="13"
+                                Foreground="#FFFFFF"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                materialDesign:TextFieldAssist.DecorationVisibility="Collapsed"
+                                materialDesign:HintAssist.Hint="{x:Static resx:ResUI.saila_sub_name_hint}"
+                                materialDesign:HintAssist.Foreground="#64748B" />
+                        </Border>
 
-                    <!-- Big Add Button -->
-                    <Button
-                        x:Name="btnAdd"
-                        Height="46"
-                        Margin="0,6,0,12"
-                        Cursor="Hand"
-                        Click="BtnAdd_Click"
-                        Style="{StaticResource MaterialDesignFlatButton}">
-                        <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border
-                                    x:Name="borderAdd"
-                                    CornerRadius="23"
-                                    Background="{TemplateBinding Background}">
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <materialDesign:PackIcon
-                                            Kind="Plus"
-                                            Width="18"
-                                            Height="18"
+                        <!-- Subscription URL + Inline Paste & QR -->
+                        <TextBlock
+                            x:Name="txtSubUrlLabel"
+                            Text="{x:Static resx:ResUI.saila_sub_url_label}"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="#94A3B8"
+                            Margin="2,0,0,6" />
+                        <Border
+                            x:Name="borderSubUrl"
+                            Height="44"
+                            CornerRadius="14"
+                            Padding="14,0,6,0"
+                            Margin="0,0,0,14"
+                            Background="#1F222A"
+                            BorderBrush="#2A2C33"
+                            BorderThickness="1">
+                            <Grid VerticalAlignment="Center">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBox
+                                    x:Name="txtSubUrl"
+                                    Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    FontSize="13"
+                                    Foreground="#FFFFFF"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    materialDesign:TextFieldAssist.DecorationVisibility="Collapsed"
+                                    materialDesign:HintAssist.Hint="{x:Static resx:ResUI.saila_sub_url_hint}"
+                                    materialDesign:HintAssist.Foreground="#64748B" />
+
+                                <Button
+                                    x:Name="btnSubPaste"
+                                    Grid.Column="1"
+                                    Width="32"
+                                    Height="32"
+                                    Margin="6,0,4,0"
+                                    Cursor="Hand"
+                                    ToolTip="{x:Static resx:ResUI.saila_paste_clipboard}"
+                                    Click="BtnPaste_Click"
+                                    Style="{StaticResource MaterialDesignFlatButton}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="borderSubPaste" CornerRadius="10" Background="#25FFFFFF" BorderBrush="#30FFFFFF" BorderThickness="1">
+                                                <materialDesign:PackIcon
+                                                    x:Name="iconSubPaste"
+                                                    Kind="ClipboardTextOutline"
+                                                    Width="16"
+                                                    Height="16"
+                                                    Foreground="#CBD5E1"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center" />
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+
+                                <Button
+                                    x:Name="btnSubScan"
+                                    Grid.Column="2"
+                                    Width="32"
+                                    Height="32"
+                                    Cursor="Hand"
+                                    ToolTip="{x:Static resx:ResUI.saila_scan_qr}"
+                                    Click="BtnScan_Click"
+                                    Style="{StaticResource MaterialDesignFlatButton}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="borderSubScan" CornerRadius="10" Background="#25FFFFFF" BorderBrush="#30FFFFFF" BorderThickness="1">
+                                                <materialDesign:PackIcon
+                                                    x:Name="iconSubScan"
+                                                    Kind="QrcodeScan"
+                                                    Width="16"
+                                                    Height="16"
+                                                    Foreground="#CBD5E1"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center" />
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!-- Collapsible Advanced Options -->
+                        <Border
+                            x:Name="borderSubAdvanced"
+                            CornerRadius="14"
+                            Margin="0,0,0,8"
+                            Background="#1A1D24"
+                            BorderBrush="#2A2C33"
+                            BorderThickness="1">
+                            <StackPanel>
+                                <Button
+                                    x:Name="btnSubAdvanced"
+                                    Height="40"
+                                    Cursor="Hand"
+                                    Click="BtnSubAdvanced_Click"
+                                    Style="{StaticResource MaterialDesignFlatButton}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="Transparent" Padding="12,0">
+                                                <Grid VerticalAlignment="Center">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <materialDesign:PackIcon
+                                                        x:Name="iconSubAdvChevron"
+                                                        Grid.Column="0"
+                                                        Kind="ChevronRight"
+                                                        Width="18"
+                                                        Height="18"
+                                                        Foreground="#94A3B8"
+                                                        VerticalAlignment="Center" />
+                                                    <TextBlock
+                                                        x:Name="txtSubAdvTitle"
+                                                        Grid.Column="1"
+                                                        Margin="6,0,0,0"
+                                                        Text="{x:Static resx:ResUI.saila_advanced_options}"
+                                                        FontSize="12.5"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="#E2E8F0"
+                                                        VerticalAlignment="Center" />
+                                                    <TextBlock
+                                                        x:Name="txtSubAdvHint"
+                                                        Grid.Column="2"
+                                                        Text="{x:Static resx:ResUI.saila_advanced_options_hint}"
+                                                        FontSize="11.5"
+                                                        Foreground="#64748B"
+                                                        HorizontalAlignment="Right"
+                                                        VerticalAlignment="Center"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                </Grid>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+
+                                <StackPanel x:Name="panelSubAdvanced" Visibility="Collapsed" Margin="12,0,12,12">
+                                    <Grid Margin="0,4,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock
+                                                x:Name="txtSubIntervalLabel"
+                                                Text="{x:Static resx:ResUI.LvAutoUpdateInterval}"
+                                                FontSize="11.5"
+                                                Foreground="#94A3B8"
+                                                Margin="2,0,0,4" />
+                                            <Border x:Name="borderSubInterval" Height="36" CornerRadius="10" Padding="10,0" Background="#1F222A" BorderBrush="#2A2C33" BorderThickness="1">
+                                                <TextBox
+                                                    x:Name="txtSubAutoUpdate"
+                                                    VerticalAlignment="Center"
+                                                    FontSize="12.5"
+                                                    Foreground="#FFFFFF"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    materialDesign:TextFieldAssist.DecorationVisibility="Collapsed"
+                                                    materialDesign:HintAssist.Hint="0"
+                                                    materialDesign:HintAssist.Foreground="#64748B" />
+                                            </Border>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock
+                                                x:Name="txtSubFilterLabel"
+                                                Text="{x:Static resx:ResUI.LvFilter}"
+                                                FontSize="11.5"
+                                                Foreground="#94A3B8"
+                                                Margin="2,0,0,4" />
+                                            <Border x:Name="borderSubFilter" Height="36" CornerRadius="10" Padding="10,0" Background="#1F222A" BorderBrush="#2A2C33" BorderThickness="1">
+                                                <TextBox
+                                                    x:Name="txtSubFilter"
+                                                    VerticalAlignment="Center"
+                                                    FontSize="12.5"
+                                                    Foreground="#FFFFFF"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    materialDesign:TextFieldAssist.DecorationVisibility="Collapsed"
+                                                    materialDesign:HintAssist.Hint="Regex"
+                                                    materialDesign:HintAssist.Foreground="#64748B" />
+                                            </Border>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock
+                                        x:Name="txtSubUaLabel"
+                                        Text="{x:Static resx:ResUI.LvUserAgent}"
+                                        FontSize="11.5"
+                                        Foreground="#94A3B8"
+                                        Margin="2,0,0,4" />
+                                    <Border x:Name="borderSubUa" Height="36" CornerRadius="10" Padding="10,0" Background="#1F222A" BorderBrush="#2A2C33" BorderThickness="1">
+                                        <TextBox
+                                            x:Name="txtSubUserAgent"
+                                            VerticalAlignment="Center"
+                                            FontSize="12.5"
                                             Foreground="#FFFFFF"
-                                            VerticalAlignment="Center" />
-                                        <TextBlock
-                                            Margin="6,0,0,0"
-                                            Text="{x:Static resx:ResUI.saila_add}"
-                                            FontWeight="SemiBold"
-                                            FontSize="15"
-                                            Foreground="#FFFFFF"
-                                            VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </Border>
-                            </ControlTemplate>
-                        </Button.Template>
-                    </Button>
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            materialDesign:TextFieldAssist.DecorationVisibility="Collapsed"
+                                            materialDesign:HintAssist.Hint="Saila / v2rayNG / Hiddify..."
+                                            materialDesign:HintAssist.Foreground="#64748B" />
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
 
-                    <!-- Secondary Action Buttons: Clipboard + QR Scan -->
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
+                        <!-- Feedback line -->
+                        <TextBlock
+                            x:Name="txtSubFeedback"
+                            Text=""
+                            MinHeight="20"
+                            Margin="0,4,0,6"
+                            FontSize="12.5"
+                            FontWeight="SemiBold"
+                            HorizontalAlignment="Center"
+                            TextWrapping="Wrap" />
 
-                        <!-- Paste from Clipboard -->
+                        <!-- Primary CTA: Add & Update Subscription -->
                         <Button
-                            Grid.Column="0"
-                            x:Name="btnPaste"
-                            Height="40"
-                            Margin="0,0,6,0"
+                            x:Name="btnAddSub"
+                            Height="46"
+                            Margin="0,2,0,10"
                             Cursor="Hand"
-                            Click="BtnPaste_Click"
+                            Click="BtnAddSub_Click"
                             Style="{StaticResource MaterialDesignFlatButton}">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border
-                                        x:Name="borderPaste"
-                                        CornerRadius="20"
-                                        Background="#25FFFFFF"
-                                        BorderBrush="#35FFFFFF"
-                                        BorderThickness="1">
+                                        x:Name="borderAddSub"
+                                        CornerRadius="23"
+                                        Background="{TemplateBinding Background}">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                             <materialDesign:PackIcon
-                                                x:Name="iconPaste"
-                                                Kind="ClipboardTextOutline"
-                                                Width="16"
-                                                Height="16"
-                                                Foreground="#CBD5E1"
+                                                Kind="Plus"
+                                                Width="18"
+                                                Height="18"
+                                                Foreground="#FFFFFF"
                                                 VerticalAlignment="Center" />
                                             <TextBlock
-                                                x:Name="txtPaste"
+                                                x:Name="txtAddSubBtn"
                                                 Margin="6,0,0,0"
-                                                Text="{x:Static resx:ResUI.saila_paste_clipboard}"
+                                                Text="{x:Static resx:ResUI.saila_add_update_sub}"
                                                 FontWeight="SemiBold"
-                                                FontSize="12"
-                                                Foreground="#CBD5E1"
+                                                FontSize="14.5"
+                                                Foreground="#FFFFFF"
                                                 VerticalAlignment="Center" />
                                         </StackPanel>
                                     </Border>
@@ -212,45 +444,212 @@
                             </Button.Template>
                         </Button>
 
-                        <!-- Scan QR on screen -->
+                        <!-- Subtle footer switch hint -->
                         <Button
-                            Grid.Column="1"
-                            x:Name="btnScan"
-                            Height="40"
-                            Margin="6,0,0,0"
+                            x:Name="btnSwitchToConfig"
+                            Height="Auto"
+                            Padding="4"
+                            HorizontalAlignment="Center"
                             Cursor="Hand"
-                            Click="BtnScan_Click"
+                            Click="BtnTabConfig_Click"
+                            Style="{StaticResource MaterialDesignFlatButton}">
+                            <TextBlock
+                                x:Name="txtSwitchHint"
+                                Text="{x:Static resx:ResUI.saila_switch_to_config_hint}"
+                                FontSize="11.5"
+                                Foreground="#64748B" />
+                        </Button>
+                    </StackPanel>
+
+                    <!-- TAB 2: CONFIG -->
+                    <StackPanel x:Name="panelConfig" Visibility="Collapsed">
+                        <!-- Target group -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                x:Name="txtGroupLabel"
+                                Margin="2,0,12,0"
+                                VerticalAlignment="Center"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                Foreground="#CBD5E1"
+                                Text="{x:Static resx:ResUI.saila_add_to_group}" />
+                            <Border
+                                x:Name="borderGroup"
+                                Grid.Column="1"
+                                Height="38"
+                                CornerRadius="12"
+                                Padding="12,0"
+                                Background="#1F222A"
+                                BorderBrush="#2A2C33"
+                                BorderThickness="1">
+                                <ComboBox
+                                    x:Name="cmbGroup"
+                                    DisplayMemberPath="Remarks"
+                                    FontSize="13"
+                                    VerticalAlignment="Center"
+                                    BorderThickness="0"
+                                    materialDesign:TextFieldAssist.DecorationVisibility="Collapsed" />
+                            </Border>
+                        </Grid>
+
+                        <!-- Multiline Input Box -->
+                        <Border
+                            x:Name="borderInput"
+                            CornerRadius="16"
+                            Background="#1F222A"
+                            BorderBrush="#2A2C33"
+                            BorderThickness="1"
+                            Padding="12,10"
+                            Margin="0,0,0,12">
+                            <TextBox
+                                x:Name="txtInput"
+                                Height="165"
+                                VerticalScrollBarVisibility="Auto"
+                                HorizontalScrollBarVisibility="Disabled"
+                                TextWrapping="Wrap"
+                                AcceptsReturn="True"
+                                FontSize="13"
+                                Foreground="#FFFFFF"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                materialDesign:TextFieldAssist.DecorationVisibility="Collapsed"
+                                materialDesign:HintAssist.Hint="{x:Static resx:ResUI.saila_config_paste_hint}"
+                                materialDesign:HintAssist.Foreground="#64748B" />
+                        </Border>
+
+                        <!-- Secondary Action Buttons: Paste + QR Scan -->
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Button
+                                Grid.Column="0"
+                                x:Name="btnPaste"
+                                Height="40"
+                                Margin="0,0,6,0"
+                                Cursor="Hand"
+                                Click="BtnPaste_Click"
+                                Style="{StaticResource MaterialDesignFlatButton}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border
+                                            x:Name="borderPaste"
+                                            CornerRadius="14"
+                                            Background="#1F222A"
+                                            BorderBrush="#2A2C33"
+                                            BorderThickness="1">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <materialDesign:PackIcon
+                                                    x:Name="iconPaste"
+                                                    Kind="ClipboardTextOutline"
+                                                    Width="16"
+                                                    Height="16"
+                                                    Foreground="#CBD5E1"
+                                                    VerticalAlignment="Center" />
+                                                <TextBlock
+                                                    x:Name="txtPaste"
+                                                    Margin="6,0,0,0"
+                                                    Text="{x:Static resx:ResUI.saila_paste_clipboard}"
+                                                    FontWeight="SemiBold"
+                                                    FontSize="12"
+                                                    Foreground="#CBD5E1"
+                                                    VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
+                            <Button
+                                Grid.Column="1"
+                                x:Name="btnScan"
+                                Height="40"
+                                Margin="6,0,0,0"
+                                Cursor="Hand"
+                                Click="BtnScan_Click"
+                                Style="{StaticResource MaterialDesignFlatButton}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border
+                                            x:Name="borderScan"
+                                            CornerRadius="14"
+                                            Background="#1F222A"
+                                            BorderBrush="#2A2C33"
+                                            BorderThickness="1">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <materialDesign:PackIcon
+                                                    x:Name="iconScan"
+                                                    Kind="QrcodeScan"
+                                                    Width="16"
+                                                    Height="16"
+                                                    Foreground="#CBD5E1"
+                                                    VerticalAlignment="Center" />
+                                                <TextBlock
+                                                    x:Name="txtScan"
+                                                    Margin="6,0,0,0"
+                                                    Text="{x:Static resx:ResUI.saila_scan_qr}"
+                                                    FontWeight="SemiBold"
+                                                    FontSize="12"
+                                                    Foreground="#CBD5E1"
+                                                    VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </Grid>
+
+                        <!-- Feedback status line -->
+                        <TextBlock
+                            x:Name="txtFeedback"
+                            Text=""
+                            MinHeight="20"
+                            Margin="0,4,0,6"
+                            FontSize="12.5"
+                            FontWeight="SemiBold"
+                            HorizontalAlignment="Center"
+                            TextWrapping="Wrap" />
+
+                        <!-- Primary CTA: Import Configs -->
+                        <Button
+                            x:Name="btnAdd"
+                            Height="46"
+                            Margin="0,2,0,4"
+                            Cursor="Hand"
+                            Click="BtnAdd_Click"
                             Style="{StaticResource MaterialDesignFlatButton}">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border
-                                        x:Name="borderScan"
-                                        CornerRadius="20"
-                                        Background="#25FFFFFF"
-                                        BorderBrush="#35FFFFFF"
-                                        BorderThickness="1">
+                                        x:Name="borderAdd"
+                                        CornerRadius="23"
+                                        Background="{TemplateBinding Background}">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                             <materialDesign:PackIcon
-                                                x:Name="iconScan"
-                                                Kind="QrcodeScan"
-                                                Width="16"
-                                                Height="16"
-                                                Foreground="#CBD5E1"
+                                                Kind="Plus"
+                                                Width="18"
+                                                Height="18"
+                                                Foreground="#FFFFFF"
                                                 VerticalAlignment="Center" />
                                             <TextBlock
-                                                x:Name="txtScan"
                                                 Margin="6,0,0,0"
-                                                Text="{x:Static resx:ResUI.saila_scan_qr}"
+                                                Text="{x:Static resx:ResUI.saila_import_configs}"
                                                 FontWeight="SemiBold"
-                                                FontSize="12"
-                                                Foreground="#CBD5E1"
+                                                FontSize="14.5"
+                                                Foreground="#FFFFFF"
                                                 VerticalAlignment="Center" />
                                         </StackPanel>
                                     </Border>
                                 </ControlTemplate>
                             </Button.Template>
                         </Button>
-                    </Grid>
+                    </StackPanel>
                 </StackPanel>
             </Border>
         </Grid>

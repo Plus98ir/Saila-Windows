@@ -6,6 +6,7 @@ public partial class SailaEditSubView : ISailaEditPage
 
     private DateTime _noticeUntil;
     private bool _deleteArmed;
+    private bool _advOpen;
 
     public void SetWide(bool wide)
     {
@@ -13,6 +14,29 @@ public partial class SailaEditSubView : ISailaEditPage
     }
 
     private void BtnCancel_Click(object sender, RoutedEventArgs e) => Cancelled?.Invoke();
+
+    private void BtnCopyUrl_Click(object sender, RoutedEventArgs e)
+    {
+        var url = txtUrl.Text?.Trim();
+        if (!string.IsNullOrWhiteSpace(url))
+        {
+            WindowsUtils.SetClipboardData(url);
+            txtNotice.Text = ResUI.saila_copied;
+        }
+    }
+
+    private void BtnToggleAdvanced_Click(object sender, RoutedEventArgs e)
+    {
+        _advOpen = !_advOpen;
+        panelAdvanced.Visibility = _advOpen ? Visibility.Visible : Visibility.Collapsed;
+        var chevron = SailaTemplate.Part<MaterialDesignThemes.Wpf.PackIcon>(btnToggleAdvanced, "iconAdvChevron");
+        if (chevron != null)
+        {
+            chevron.Kind = _advOpen
+                ? MaterialDesignThemes.Wpf.PackIconKind.ChevronDown
+                : MaterialDesignThemes.Wpf.PackIconKind.ChevronRight;
+        }
+    }
 
     // The first press only warns: deleting takes the subscription's servers with it.
     private async void BtnDelete_Click(object sender, RoutedEventArgs e)

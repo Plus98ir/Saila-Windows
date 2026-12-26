@@ -50,322 +50,396 @@
                 <TextBlock x:Name="txtType" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SailaEditText}" />
             </Border>
         </Grid>
+
         <ScrollViewer Grid.Row="1" Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-            <Border Style="{StaticResource SailaEditCard}" VerticalAlignment="Top">
-<Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="124" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Top">
+                <!-- Essential fields card -->
+                <Border Style="{StaticResource SailaEditCard}" Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="124" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-                <TextBlock
-                    Grid.Row="0"
-                    Grid.Column="0" Grid.ColumnSpan="2"
-                    Margin="{StaticResource Margin4}"
-                    Style="{StaticResource ModuleTitle}"
-                    Text="{x:Static resx:ResUI.menuSubscription}" />
-
-                <TextBlock
-                    Grid.Row="1"
-                    Grid.Column="0"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource ToolbarTextBlock}"
-                    Text="{x:Static resx:ResUI.LvRemarks}" />
-
-                <TextBox
-                    x:Name="txtRemarks"
-                    Grid.Row="1"
-                    Grid.Column="1"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource DefTextBox}"
-                    TextWrapping="Wrap" />
-
-                <TextBlock
-                    Grid.Row="2"
-                    Grid.Column="0"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource ToolbarTextBlock}"
-                    Text="{x:Static resx:ResUI.LvUrl}" />
-                <TextBox
-                    x:Name="txtUrl"
-                    Grid.Row="2"
-                    Grid.Column="1"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    materialDesign:HintAssist.Hint="{x:Static resx:ResUI.SubUrlTips}"
-                    Style="{StaticResource DefTextBox}"
-                    TextWrapping="Wrap" />
-
-                <materialDesign:PopupBox
- Foreground="{DynamicResource SailaEditText}"
-                    Grid.Row="2"
-                    Grid.Column="2"
-                    HorizontalAlignment="Left"
-                    StaysOpen="True"
-                    Style="{StaticResource MaterialDesignToolForegroundPopupBox}">
-                    <StackPanel>
                         <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
                             Margin="{StaticResource Margin4}"
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
-                            Text="{x:Static resx:ResUI.LvMoreUrl}" />
+                            Text="{x:Static resx:ResUI.LvRemarks}" />
                         <TextBox
-                            x:Name="txtMoreUrl"
-                            Width="400"
+                            x:Name="txtRemarks"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Grid.ColumnSpan="2"
+                            Margin="{StaticResource Margin4}"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource DefTextBox}"
+                            TextWrapping="Wrap" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Margin="{StaticResource Margin4}"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource ToolbarTextBlock}"
+                            Text="{x:Static resx:ResUI.LvUrl}" />
+                        <TextBox
+                            x:Name="txtUrl"
+                            Grid.Row="1"
+                            Grid.Column="1"
                             Margin="{StaticResource Margin4}"
                             VerticalAlignment="Center"
                             materialDesign:HintAssist.Hint="{x:Static resx:ResUI.SubUrlTips}"
-                            AcceptsReturn="True"
-                            MinLines="4"
-                            Style="{StaticResource MyOutlinedTextBox}"
+                            Style="{StaticResource DefTextBox}"
                             TextWrapping="Wrap" />
+                        <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button
+                                x:Name="btnCopyUrl"
+                                Width="32"
+                                Height="32"
+                                Margin="4,0,0,0"
+                                Cursor="Hand"
+                                ToolTip="{x:Static resx:ResUI.saila_sub_copy_link}"
+                                Click="BtnCopyUrl_Click"
+                                Style="{StaticResource MaterialDesignFlatButton}">
+                                <materialDesign:PackIcon
+                                    Kind="ContentCopy"
+                                    Width="16"
+                                    Height="16"
+                                    Foreground="{DynamicResource SailaEditText}" />
+                            </Button>
+                            <materialDesign:PopupBox
+                                Foreground="{DynamicResource SailaEditText}"
+                                HorizontalAlignment="Left"
+                                StaysOpen="True"
+                                Style="{StaticResource MaterialDesignToolForegroundPopupBox}">
+                                <StackPanel>
+                                    <TextBlock
+                                        Margin="{StaticResource Margin4}"
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource ToolbarTextBlock}"
+                                        Text="{x:Static resx:ResUI.LvMoreUrl}" />
+                                    <TextBox
+                                        x:Name="txtMoreUrl"
+                                        Width="400"
+                                        Margin="{StaticResource Margin4}"
+                                        VerticalAlignment="Center"
+                                        materialDesign:HintAssist.Hint="{x:Static resx:ResUI.SubUrlTips}"
+                                        AcceptsReturn="True"
+                                        MinLines="4"
+                                        Style="{StaticResource MyOutlinedTextBox}"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </materialDesign:PopupBox>
+                        </StackPanel>
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Margin="{StaticResource Margin4}"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource ToolbarTextBlock}"
+                            Text="{x:Static resx:ResUI.LvEnabled}" />
+                        <DockPanel
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Grid.ColumnSpan="2"
+                            Margin="{StaticResource Margin4}">
+                            <ToggleButton
+                                x:Name="togEnable"
+                                Margin="{StaticResource Margin4}"
+                                HorizontalAlignment="Left"
+                                DockPanel.Dock="Left" />
+
+                            <TextBox
+                                x:Name="txtAutoUpdateInterval"
+                                Width="90"
+                                Margin="{StaticResource Margin4}"
+                                VerticalAlignment="Center"
+                                DockPanel.Dock="Right"
+                                Style="{StaticResource DefTextBox}" />
+
+                            <TextBlock
+                                Margin="12,4,8,4"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource ToolbarTextBlock}"
+                                Text="{x:Static resx:ResUI.LvAutoUpdateInterval}"
+                                TextWrapping="Wrap" />
+                        </DockPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Collapsible Advanced Options Card -->
+                <Border Style="{StaticResource SailaEditCard}" Padding="0">
+                    <StackPanel>
+                        <Button
+                            x:Name="btnToggleAdvanced"
+                            Height="44"
+                            Cursor="Hand"
+                            Click="BtnToggleAdvanced_Click"
+                            Style="{StaticResource MaterialDesignFlatButton}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="Transparent" Padding="16,0">
+                                        <Grid VerticalAlignment="Center">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <materialDesign:PackIcon
+                                                x:Name="iconAdvChevron"
+                                                Grid.Column="0"
+                                                Kind="ChevronRight"
+                                                Width="18"
+                                                Height="18"
+                                                Foreground="{DynamicResource SailaEditMuted}"
+                                                VerticalAlignment="Center" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Margin="8,0,0,0"
+                                                Text="{x:Static resx:ResUI.saila_advanced_options}"
+                                                FontSize="13"
+                                                FontWeight="SemiBold"
+                                                Foreground="{DynamicResource SailaEditText}"
+                                                VerticalAlignment="Center" />
+                                            <TextBlock
+                                                Grid.Column="2"
+                                                Text="{x:Static resx:ResUI.saila_advanced_options_hint}"
+                                                FontSize="11.5"
+                                                Foreground="{DynamicResource SailaEditMuted}"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <Grid x:Name="panelAdvanced" Visibility="Collapsed" Margin="16,0,16,14">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="124" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                Margin="{StaticResource Margin4}"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource ToolbarTextBlock}"
+                                Text="{x:Static resx:ResUI.LvFilter}" />
+                            <TextBox
+                                x:Name="txtFilter"
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                Grid.ColumnSpan="2"
+                                Margin="{StaticResource Margin4}"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource DefTextBox}" />
+
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                Margin="{StaticResource Margin4}"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource ToolbarTextBlock}"
+                                Text="{x:Static resx:ResUI.LvConvertTarget}" />
+                            <ComboBox
+                                x:Name="cmbConvertTarget"
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Grid.ColumnSpan="2"
+                                Margin="{StaticResource Margin4}"
+                                materialDesign:HintAssist.Hint="{x:Static resx:ResUI.LvConvertTargetTip}"
+                                MaxDropDownHeight="1000"
+                                Style="{StaticResource DefComboBox}" />
+
+                            <TextBlock
+                                Grid.Row="2"
+                                Grid.Column="0"
+                                Margin="{StaticResource Margin4}"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource ToolbarTextBlock}"
+                                Text="{x:Static resx:ResUI.LvUserAgent}" />
+                            <TextBox
+                                x:Name="txtUserAgent"
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                Grid.ColumnSpan="2"
+                                Margin="{StaticResource Margin4}"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource DefTextBox}"
+                                TextWrapping="Wrap" />
+
+                            <TextBlock
+                                Grid.Row="3"
+                                Grid.Column="0"
+                                Margin="{StaticResource Margin4}"
+                                VerticalAlignment="Top"
+                                Style="{StaticResource ToolbarTextBlock}"
+                                Text="{x:Static resx:ResUI.LvRequestHeaders}" />
+                            <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2">
+                                <TextBox
+                                    x:Name="txtRequestHeaders"
+                                    Margin="{StaticResource Margin4}"
+                                    AcceptsReturn="True"
+                                    MinLines="3"
+                                    MaxLines="6"
+                                    Style="{StaticResource SailaMultilineBox}"
+                                    TextWrapping="Wrap"
+                                    VerticalScrollBarVisibility="Auto" />
+                                <TextBlock
+                                    Style="{StaticResource ToolbarTextBlock}"
+                                    Margin="{StaticResource Margin4}"
+                                    Text="{x:Static resx:ResUI.SubRequestHeadersTips}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <TextBlock
+                                Grid.Row="4"
+                                Grid.Column="0"
+                                Margin="{StaticResource Margin4}"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource ToolbarTextBlock}"
+                                Text="{x:Static resx:ResUI.LvSort}" />
+                            <TextBox
+                                x:Name="txtSort"
+                                Grid.Row="4"
+                                Grid.Column="1"
+                                Width="100"
+                                Margin="{StaticResource Margin4}"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource DefTextBox}" />
+
+                            <TextBlock
+                                Grid.Row="5"
+                                Grid.Column="0"
+                                Margin="{StaticResource Margin4}"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource ToolbarTextBlock}"
+                                Text="{x:Static resx:ResUI.LvPrevProfile}" />
+                            <TextBox
+                                x:Name="txtPrevProfile"
+                                Grid.Row="5"
+                                Grid.Column="1"
+                                Margin="{StaticResource Margin4}"
+                                VerticalAlignment="Center"
+                                materialDesign:HintAssist.Hint="{x:Static resx:ResUI.LvPrevProfileTip}"
+                                Style="{StaticResource DefTextBox}"
+                                ToolTip="{x:Static resx:ResUI.LvPrevProfileTip}" />
+                            <Button
+                                x:Name="btnSelectPrevProfile"
+                                Grid.Row="5"
+                                Grid.Column="2"
+                                Margin="{StaticResource Margin4}"
+                                VerticalAlignment="Center"
+                                Content="{x:Static resx:ResUI.TbSelectProfile}"
+                                Style="{StaticResource DefButton}" />
+
+                            <TextBlock
+                                Grid.Row="6"
+                                Grid.Column="0"
+                                Margin="{StaticResource Margin4}"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource ToolbarTextBlock}"
+                                Text="{x:Static resx:ResUI.LvNextProfile}" />
+                            <TextBox
+                                x:Name="txtNextProfile"
+                                Grid.Row="6"
+                                Grid.Column="1"
+                                Margin="{StaticResource Margin4}"
+                                VerticalAlignment="Center"
+                                materialDesign:HintAssist.Hint="{x:Static resx:ResUI.LvPrevProfileTip}"
+                                Style="{StaticResource DefTextBox}"
+                                ToolTip="{x:Static resx:ResUI.LvPrevProfileTip}" />
+                            <Button
+                                x:Name="btnSelectNextProfile"
+                                Grid.Row="6"
+                                Grid.Column="2"
+                                Margin="{StaticResource Margin4}"
+                                VerticalAlignment="Center"
+                                Content="{x:Static resx:ResUI.TbSelectProfile}"
+                                Style="{StaticResource DefButton}" />
+
+                            <TextBlock
+                                Grid.Row="7"
+                                Grid.Column="0"
+                                Margin="{StaticResource Margin4}"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource ToolbarTextBlock}"
+                                Text="{x:Static resx:ResUI.LvCustomCoreType}" />
+                            <ComboBox
+                                x:Name="cmbCustomCoreType"
+                                Grid.Row="7"
+                                Grid.Column="1"
+                                Grid.ColumnSpan="2"
+                                Margin="{StaticResource Margin4}"
+                                MaxDropDownHeight="1000"
+                                Style="{StaticResource DefComboBox}" />
+
+                            <TextBlock
+                                Grid.Row="8"
+                                Grid.Column="0"
+                                Margin="{StaticResource Margin4}"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource ToolbarTextBlock}"
+                                Text="{x:Static resx:ResUI.TbPreSocksPort4Sub}" />
+                            <TextBox
+                                x:Name="txtPreSocksPort"
+                                Grid.Row="8"
+                                Grid.Column="1"
+                                Grid.ColumnSpan="2"
+                                Margin="{StaticResource Margin4}"
+                                materialDesign:HintAssist.Hint="{x:Static resx:ResUI.TipPreSocksPort}"
+                                Style="{StaticResource DefTextBox}"
+                                ToolTip="{x:Static resx:ResUI.TipPreSocksPort}" />
+
+                            <TextBlock
+                                Grid.Row="9"
+                                Grid.Column="0"
+                                Margin="{StaticResource Margin4}"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource ToolbarTextBlock}"
+                                Text="{x:Static resx:ResUI.LvMemo}" />
+                            <TextBox
+                                x:Name="txtMemo"
+                                Grid.Row="9"
+                                Grid.Column="1"
+                                Grid.ColumnSpan="2"
+                                Margin="{StaticResource Margin4}"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource DefTextBox}"
+                                TextWrapping="Wrap" />
+                        </Grid>
                     </StackPanel>
-                </materialDesign:PopupBox>
-
-                <TextBlock
-                    Grid.Row="3"
-                    Grid.Column="0"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource ToolbarTextBlock}"
-                    Text="{x:Static resx:ResUI.LvEnabled}" />
-
-                <DockPanel
-                    Grid.Row="3"
-                    Grid.Column="1"
-                    Margin="{StaticResource Margin4}">
-                    <ToggleButton
-                        x:Name="togEnable"
-                        Margin="{StaticResource Margin4}"
-                        HorizontalAlignment="Left"
-                        DockPanel.Dock="Left" />
-
-                    <TextBox
-                        x:Name="txtAutoUpdateInterval"
-                        Width="100"
-                        Margin="{StaticResource Margin4}"
-                        VerticalAlignment="Center"
-                        materialDesign:HintAssist.Hint="{x:Static resx:ResUI.SubUrlTips}"
-                        DockPanel.Dock="Right"
-                        Style="{StaticResource DefTextBox}" />
-
-                    <TextBlock
-                        Margin="{StaticResource Margin4}"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Style="{StaticResource ToolbarTextBlock}"
-                        Text="{x:Static resx:ResUI.LvAutoUpdateInterval}"
-                        TextWrapping="Wrap" />
-                </DockPanel>
-
-                <TextBlock
-                    Grid.Row="5"
-                    Grid.Column="0"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource ToolbarTextBlock}"
-                    Text="{x:Static resx:ResUI.LvFilter}" />
-                <TextBox
-                    x:Name="txtFilter"
-                    Grid.Row="5"
-                    Grid.Column="1"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    materialDesign:HintAssist.Hint="{x:Static resx:ResUI.SubUrlTips}"
-                    Style="{StaticResource DefTextBox}" />
-
-                <TextBlock
-                    Grid.Row="6"
-                    Grid.Column="0"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource ToolbarTextBlock}"
-                    Text="{x:Static resx:ResUI.LvConvertTarget}" />
-                <ComboBox
-                    x:Name="cmbConvertTarget"
-                    Grid.Row="6"
-                    Grid.Column="1"
-                    Margin="{StaticResource Margin4}"
-                    materialDesign:HintAssist.Hint="{x:Static resx:ResUI.LvConvertTargetTip}"
-                    MaxDropDownHeight="1000"
-                    Style="{StaticResource DefComboBox}" />
-
-                <TextBlock Style="{StaticResource ToolbarTextBlock}"
-                    Grid.Row="7"
-                    Grid.Column="0"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Text="{x:Static resx:ResUI.LvUserAgent}" />
-                <TextBox
-                    x:Name="txtUserAgent"
-                    Grid.Row="7"
-                    Grid.Column="1"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    materialDesign:HintAssist.Hint="{x:Static resx:ResUI.SubUrlTips}"
-                    Style="{StaticResource DefTextBox}"
-                    TextWrapping="Wrap" />
-
-                <TextBlock Style="{StaticResource ToolbarTextBlock}"
-                    Grid.Row="8"
-                    Grid.Column="0"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Top"
-                    Text="{x:Static resx:ResUI.LvRequestHeaders}" />
-                <StackPanel Grid.Row="8" Grid.Column="1">
-                    <TextBox
-                        x:Name="txtRequestHeaders"
-                        Margin="{StaticResource Margin4}"
-                        AcceptsReturn="True"
-                        MinLines="4"
-                        MaxLines="8"
-                        Style="{StaticResource SailaMultilineBox}"
-                        TextWrapping="Wrap"
-                        VerticalScrollBarVisibility="Auto" />
-                    <TextBlock Style="{StaticResource ToolbarTextBlock}"
-                        Margin="{StaticResource Margin4}"
-                        Text="{x:Static resx:ResUI.SubRequestHeadersTips}"
-                        TextWrapping="Wrap" />
-                </StackPanel>
-
-                <TextBlock
-                    Grid.Row="9"
-                    Grid.Column="0"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource ToolbarTextBlock}"
-                    Text="{x:Static resx:ResUI.LvSort}" />
-                <TextBox
-                    x:Name="txtSort"
-                    Grid.Row="9"
-                    Grid.Column="1"
-                    Width="100"
-                    Margin="{StaticResource Margin4}"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource DefTextBox}" />
-
-                <TextBlock
-                    Grid.Row="10"
-                    Grid.Column="0"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource ToolbarTextBlock}"
-                    Text="{x:Static resx:ResUI.LvPrevProfile}" />
-                <TextBox
-                    x:Name="txtPrevProfile"
-                    Grid.Row="10"
-                    Grid.Column="1"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    materialDesign:HintAssist.Hint="{x:Static resx:ResUI.LvPrevProfileTip}"
-                    Style="{StaticResource DefTextBox}"
-                    ToolTip="{x:Static resx:ResUI.LvPrevProfileTip}" />
-                <Button
-                    x:Name="btnSelectPrevProfile"
-                    Grid.Row="10"
-                    Grid.Column="2"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Content="{x:Static resx:ResUI.TbSelectProfile}"
-                    Style="{StaticResource DefButton}" />
-
-                <TextBlock
-                    Grid.Row="11"
-                    Grid.Column="0"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource ToolbarTextBlock}"
-                    Text="{x:Static resx:ResUI.LvNextProfile}" />
-                <TextBox
-                    x:Name="txtNextProfile"
-                    Grid.Row="11"
-                    Grid.Column="1"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    materialDesign:HintAssist.Hint="{x:Static resx:ResUI.LvPrevProfileTip}"
-                    Style="{StaticResource DefTextBox}"
-                    ToolTip="{x:Static resx:ResUI.LvPrevProfileTip}" />
-                <Button
-                    x:Name="btnSelectNextProfile"
-                    Grid.Row="11"
-                    Grid.Column="2"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Content="{x:Static resx:ResUI.TbSelectProfile}"
-                    Style="{StaticResource DefButton}" />
-
-                <TextBlock
-                    Grid.Row="12"
-                    Grid.Column="0"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource ToolbarTextBlock}"
-                    Text="{x:Static resx:ResUI.LvCustomCoreType}" />
-                <ComboBox
-                    x:Name="cmbCustomCoreType"
-                    Grid.Row="12"
-                    Grid.Column="1"
-                    Margin="{StaticResource Margin4}"
-                    MaxDropDownHeight="1000"
-                    Style="{StaticResource DefComboBox}" />
-
-                <TextBlock
-                    Grid.Row="13"
-                    Grid.Column="0"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource ToolbarTextBlock}"
-                    Text="{x:Static resx:ResUI.TbPreSocksPort4Sub}" />
-                <TextBox
-                    x:Name="txtPreSocksPort"
-                    Grid.Row="13"
-                    Grid.Column="1"
-                    Margin="{StaticResource Margin4}"
-                    materialDesign:HintAssist.Hint="{x:Static resx:ResUI.TipPreSocksPort}"
-                    Style="{StaticResource DefTextBox}"
-                    ToolTip="{x:Static resx:ResUI.TipPreSocksPort}" />
-
-                <TextBlock
-                    Grid.Row="14"
-                    Grid.Column="0"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource ToolbarTextBlock}"
-                    Text="{x:Static resx:ResUI.LvMemo}" />
-                <TextBox
-                    x:Name="txtMemo"
-                    Grid.Row="14"
-                    Grid.Column="1"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource DefTextBox}"
-                    TextWrapping="Wrap" />
-            </Grid>
-        
-            </Border>
+                </Border>
+            </StackPanel>
         </ScrollViewer>
+
         <Grid Grid.Row="2" Margin="0,12,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -384,7 +458,9 @@
                 x:Name="btnDelete"
                 Grid.Column="1"
                 Margin="0,0,10,0"
-                Content="{x:Static resx:ResUI.menuSubDelete}"
+                Content="{x:Static resx:ResUI.saila_sub_delete}"
+                Foreground="#EF4444"
+                BorderBrush="#55EF4444"
                 Style="{StaticResource SailaEditSecondary}"
                 Visibility="Collapsed"
                 Click="BtnDelete_Click" />

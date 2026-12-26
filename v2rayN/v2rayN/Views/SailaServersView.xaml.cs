@@ -8,6 +8,7 @@ using ReactiveUI;
 using ServiceLib.Common;
 using ServiceLib.Enums;
 using ServiceLib.Handler;
+using ServiceLib.Handler.Fmt;
 using ServiceLib.Helper;
 using ServiceLib.Manager;
 using ServiceLib.Models.Configs;
@@ -298,18 +299,116 @@ public partial class SailaServersView : UserControl
                 string title = sub.Remarks.IsNullOrEmpty() ? sub.Url : sub.Remarks;
                 bool isSel = sub.Id == _selectedSubId;
                 var btn = CreateChip(title, sub.Id, isSel, accentBrush, look);
-                var editItem = new MenuItem { Header = ResUI.menuSubEdit };
-                editItem.Click += async (_, _) => await EditSubAsync(sub);
-                var earlierItem = new MenuItem { Header = ResUI.saila_sub_move_earlier };
-                earlierItem.Click += async (_, _) => await MoveSubByAsync(sub.Id, -1);
-                var laterItem = new MenuItem { Header = ResUI.saila_sub_move_later };
-                laterItem.Click += async (_, _) => await MoveSubByAsync(sub.Id, 1);
-                btn.ContextMenu = new ContextMenu { Style = (Style)FindResource("DefContextMenu"), Items = { editItem, earlierItem, laterItem } };
+                btn.ContextMenu = BuildSubContextMenu(sub, title);
                 AttachChipDrag(btn, sub.Id);
                 panelChips.Children.Add(btn);
             }
         }
         return true;
+    }
+
+    private ContextMenu BuildSubContextMenu(SubItem sub, string title)
+    {
+        var menu = new ContextMenu { Style = (Style)FindResource("DefContextMenu") };
+
+        if (!string.IsNullOrWhiteSpace(sub.Url))
+        {
+            var updateItem = CreateMenuItem(ResUI.saila_sub_update, MaterialDesignThemes.Wpf.PackIconKind.Sync);
+            updateItem.Click += async (_, _) => await UpdateSingleSubAsync(sub.Id);
+            menu.Items.Add(updateItem);
+
+            var copyItem = CreateMenuItem(ResUI.saila_sub_copy_link, MaterialDesignThemes.Wpf.PackIconKind.LinkVariant);
+            copyItem.Click += (_, _) =>
+            {
+                WindowsUtils.SetClipboardData(sub.Url.Trim());
+                NoticeManager.Instance.Enqueue(ResUI.saila_copied);
+            };
+            menu.Items.Add(copyItem);
+        }
+
+        var editItem = CreateMenuItem(ResUI.menuSubEdit, MaterialDesignThemes.Wpf.PackIconKind.PencilOutline);
+        editItem.Click += async (_, _) => await EditSubAsync(sub);
+        menu.Items.Add(editItem);
+
+        menu.Items.Add(new Separator());
+
+        var earlierItem = CreateMenuItem(ResUI.saila_sub_move_earlier, MaterialDesignThemes.Wpf.PackIconKind.ArrowLeft);
+        earlierItem.Click += async (_, _) => await MoveSubByAsync(sub.Id, -1);
+        menu.Items.Add(earlierItem);
+
+        var laterItem = CreateMenuItem(ResUI.saila_sub_move_later, MaterialDesignThemes.Wpf.PackIconKind.ArrowRight);
+        laterItem.Click += async (_, _) => await MoveSubByAsync(sub.Id, 1);
+        menu.Items.Add(laterItem);
+
+        menu.Items.Add(new Separator());
+
+        var deleteBrush = new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44));
+        var deleteItem = CreateMenuItem(ResUI.saila_sub_delete, MaterialDesignThemes.Wpf.PackIconKind.DeleteOutline, deleteBrush);
+        deleteItem.Click += async (_, _) => await DeleteSubAsync(sub, title);
+        menu.Items.Add(deleteItem);
+
+        return menu;
+    }
+
+    private static MenuItem CreateMenuItem(string header, MaterialDesignThemes.Wpf.PackIconKind iconKind, Brush? foreground = null)
+    {
+        var icon = new MaterialDesignThemes.Wpf.PackIcon
+        {
+            Kind = iconKind,
+            Width = 15,
+            Height = 15,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        if (foreground != null)
+        {
+            icon.Foreground = foreground;
+        }
+        var item = new MenuItem { Header = header, Icon = icon };
+        if (foreground != null)
+        {
+            item.Foreground = foreground;
+        }
+        return item;
+    }
+
+    private async Task UpdateSingleSubAsync(string subId)
+    {
+        if (Application.Current.MainWindow is not MainWindow { ViewModel: { } vm }) return;
+        btnUpdateSubs.IsEnabled = false;
+        try
+        {
+            _selectedSubId = subId;
+            await vm.UpdateSubscriptionProcess(subId, false);
+            _sortedByPing = false;
+            await LoadServersAsync();
+        }
+        finally
+        {
+            btnUpdateSubs.IsEnabled = true;
+        }
+    }
+
+    private async Task DeleteSubAsync(SubItem sub, string title)
+    {
+        var answer = MessageBox.Show(
+            string.Format(ResUI.saila_sub_delete_dialog, title),
+            ResUI.saila_sub_delete,
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes)
+        {
+            return;
+        }
+        await ConfigHandler.DeleteSubItem(_config, sub.Id);
+        if (Application.Current.MainWindow is MainWindow mw)
+        {
+            await AfterSubsChangedAsync(mw);
+        }
+    }
+
+    public void SelectSub(string subId)
+    {
+        _selectedSubId = subId ?? string.Empty;
     }
 
     // Saila: press a subscription chip and drag it onto another one to change the order (saved in SubItem.Sort).
@@ -696,11 +795,18 @@ public partial class SailaServersView : UserControl
     {
         if (sender is MenuItem mi && mi.DataContext is ServerDisplayItem item)
         {
-            if (Application.Current.MainWindow is MainWindow mw && mw.ViewModel?.ProfilesViewModel != null)
+            var profile = await AppManager.Instance.GetProfileItem(item.Model.IndexId);
+            if (profile == null)
             {
-                mw.ViewModel.ProfilesViewModel.SelectedProfile = item.Model;
-                await mw.ViewModel.ProfilesViewModel.ShareServerAsync();
+                return;
             }
+            var url = FmtHandler.GetShareUri(profile);
+            if (url.IsNullOrEmpty())
+            {
+                return;
+            }
+            WindowsUtils.SetClipboardData(url);
+            NoticeManager.Instance.Enqueue(ResUI.saila_copied);
         }
     }
 

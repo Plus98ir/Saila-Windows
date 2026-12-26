@@ -1997,4 +1997,64 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_about_developer" xml:space="preserve">
     <value>توسعه‌دهنده: صادق (Plus98ir)</value>
   </data>
+  <data name="saila_sub_update" xml:space="preserve">
+    <value>به‌روزرسانی</value>
+  </data>
+  <data name="saila_sub_copy_link" xml:space="preserve">
+    <value>کپی لینک</value>
+  </data>
+  <data name="saila_sub_delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="saila_sub_delete_dialog" xml:space="preserve">
+    <value>اشتراک «{0}» و همهٔ سرورهایش حذف شود؟</value>
+  </data>
+  <data name="saila_copied" xml:space="preserve">
+    <value>در کلیپ‌بورد کپی شد</value>
+  </data>
+  <data name="saila_tab_subscription" xml:space="preserve">
+    <value>اشتراک</value>
+  </data>
+  <data name="saila_tab_config" xml:space="preserve">
+    <value>کانفیگ</value>
+  </data>
+  <data name="saila_sub_name_label" xml:space="preserve">
+    <value>نام (اختیاری)</value>
+  </data>
+  <data name="saila_sub_name_hint" xml:space="preserve">
+    <value>مثلاً: Plus | Gaming</value>
+  </data>
+  <data name="saila_sub_url_label" xml:space="preserve">
+    <value>لینک اشتراک</value>
+  </data>
+  <data name="saila_sub_url_hint" xml:space="preserve">
+    <value>https://sub.example.com/...</value>
+  </data>
+  <data name="saila_advanced_options" xml:space="preserve">
+    <value>تنظیمات پیشرفته</value>
+  </data>
+  <data name="saila_advanced_options_hint" xml:space="preserve">
+    <value>آپدیت خودکار، User-Agent، فیلتر</value>
+  </data>
+  <data name="saila_add_update_sub" xml:space="preserve">
+    <value>افزودن و به‌روزرسانی اشتراک</value>
+  </data>
+  <data name="saila_updating_sub" xml:space="preserve">
+    <value>در حال به‌روزرسانی اشتراک…</value>
+  </data>
+  <data name="saila_import_configs" xml:space="preserve">
+    <value>افزودن کانفیگ‌ها</value>
+  </data>
+  <data name="saila_add_to_group" xml:space="preserve">
+    <value>افزودن به گروه</value>
+  </data>
+  <data name="saila_config_paste_hint" xml:space="preserve">
+    <value>لینک‌های vless://، vmess://، trojan:// و... را اینجا جای‌گذاری کنید…</value>
+  </data>
+  <data name="saila_switch_to_config_hint" xml:space="preserve">
+    <value>برای افزودن کانفیگ تکی به تب کانفیگ بروید.</value>
+  </data>
+  <data name="saila_invalid_sub_url" xml:space="preserve">
+    <value>لطفاً یک لینک اشتراک معتبر http:// یا https:// وارد کنید</value>
+  </data>
 </root>

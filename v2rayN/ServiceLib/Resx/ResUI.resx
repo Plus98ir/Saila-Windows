@@ -2129,4 +2129,64 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_about_developer" xml:space="preserve">
     <value>Developer: Sadeq (Plus98ir)</value>
   </data>
+  <data name="saila_sub_update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="saila_sub_copy_link" xml:space="preserve">
+    <value>Copy link</value>
+  </data>
+  <data name="saila_sub_delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="saila_sub_delete_dialog" xml:space="preserve">
+    <value>Delete "{0}" and all of its servers?</value>
+  </data>
+  <data name="saila_copied" xml:space="preserve">
+    <value>Copied to clipboard</value>
+  </data>
+  <data name="saila_tab_subscription" xml:space="preserve">
+    <value>Subscription</value>
+  </data>
+  <data name="saila_tab_config" xml:space="preserve">
+    <value>Config</value>
+  </data>
+  <data name="saila_sub_name_label" xml:space="preserve">
+    <value>Name (optional)</value>
+  </data>
+  <data name="saila_sub_name_hint" xml:space="preserve">
+    <value>e.g. Plus | Gaming</value>
+  </data>
+  <data name="saila_sub_url_label" xml:space="preserve">
+    <value>Subscription URL</value>
+  </data>
+  <data name="saila_sub_url_hint" xml:space="preserve">
+    <value>https://sub.example.com/...</value>
+  </data>
+  <data name="saila_advanced_options" xml:space="preserve">
+    <value>Advanced options</value>
+  </data>
+  <data name="saila_advanced_options_hint" xml:space="preserve">
+    <value>Auto-update, User-Agent, Filter</value>
+  </data>
+  <data name="saila_add_update_sub" xml:space="preserve">
+    <value>Add &amp; Update Subscription</value>
+  </data>
+  <data name="saila_updating_sub" xml:space="preserve">
+    <value>Updating subscription…</value>
+  </data>
+  <data name="saila_import_configs" xml:space="preserve">
+    <value>Import Configs</value>
+  </data>
+  <data name="saila_add_to_group" xml:space="preserve">
+    <value>Add to group</value>
+  </data>
+  <data name="saila_config_paste_hint" xml:space="preserve">
+    <value>Paste vless://, vmess://, trojan://, ss:// links…</value>
+  </data>
+  <data name="saila_switch_to_config_hint" xml:space="preserve">
+    <value>Need to import single configs? Switch to Config tab.</value>
+  </data>
+  <data name="saila_invalid_sub_url" xml:space="preserve">
+    <value>Please enter a valid http:// or https:// subscription link</value>
+  </data>
 </root>

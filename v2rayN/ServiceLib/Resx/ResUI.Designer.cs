@@ -5795,5 +5795,105 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("saila_about_developer", resourceCulture) ?? "saila_about_developer";
             }
         }
+        public static string saila_sub_update {
+            get {
+                return ResourceManager.GetString("saila_sub_update", resourceCulture) ?? "Update";
+            }
+        }
+        public static string saila_sub_copy_link {
+            get {
+                return ResourceManager.GetString("saila_sub_copy_link", resourceCulture) ?? "Copy link";
+            }
+        }
+        public static string saila_sub_delete {
+            get {
+                return ResourceManager.GetString("saila_sub_delete", resourceCulture) ?? "Delete";
+            }
+        }
+        public static string saila_sub_delete_dialog {
+            get {
+                return ResourceManager.GetString("saila_sub_delete_dialog", resourceCulture) ?? "Delete \"{0}\" and all of its servers?";
+            }
+        }
+        public static string saila_copied {
+            get {
+                return ResourceManager.GetString("saila_copied", resourceCulture) ?? "Copied to clipboard";
+            }
+        }
+        public static string saila_tab_subscription {
+            get {
+                return ResourceManager.GetString("saila_tab_subscription", resourceCulture) ?? "Subscription";
+            }
+        }
+        public static string saila_tab_config {
+            get {
+                return ResourceManager.GetString("saila_tab_config", resourceCulture) ?? "Config";
+            }
+        }
+        public static string saila_sub_name_label {
+            get {
+                return ResourceManager.GetString("saila_sub_name_label", resourceCulture) ?? "Name (optional)";
+            }
+        }
+        public static string saila_sub_name_hint {
+            get {
+                return ResourceManager.GetString("saila_sub_name_hint", resourceCulture) ?? "e.g. Plus | Gaming";
+            }
+        }
+        public static string saila_sub_url_label {
+            get {
+                return ResourceManager.GetString("saila_sub_url_label", resourceCulture) ?? "Subscription URL";
+            }
+        }
+        public static string saila_sub_url_hint {
+            get {
+                return ResourceManager.GetString("saila_sub_url_hint", resourceCulture) ?? "https://sub.example.com/...";
+            }
+        }
+        public static string saila_advanced_options {
+            get {
+                return ResourceManager.GetString("saila_advanced_options", resourceCulture) ?? "Advanced options";
+            }
+        }
+        public static string saila_advanced_options_hint {
+            get {
+                return ResourceManager.GetString("saila_advanced_options_hint", resourceCulture) ?? "Auto-update, User-Agent, Filter";
+            }
+        }
+        public static string saila_add_update_sub {
+            get {
+                return ResourceManager.GetString("saila_add_update_sub", resourceCulture) ?? "Add & Update Subscription";
+            }
+        }
+        public static string saila_updating_sub {
+            get {
+                return ResourceManager.GetString("saila_updating_sub", resourceCulture) ?? "Updating subscription…";
+            }
+        }
+        public static string saila_import_configs {
+            get {
+                return ResourceManager.GetString("saila_import_configs", resourceCulture) ?? "Import Configs";
+            }
+        }
+        public static string saila_add_to_group {
+            get {
+                return ResourceManager.GetString("saila_add_to_group", resourceCulture) ?? "Add to group";
+            }
+        }
+        public static string saila_config_paste_hint {
+            get {
+                return ResourceManager.GetString("saila_config_paste_hint", resourceCulture) ?? "Paste vless://, vmess://, trojan://, ss:// links…";
+            }
+        }
+        public static string saila_switch_to_config_hint {
+            get {
+                return ResourceManager.GetString("saila_switch_to_config_hint", resourceCulture) ?? "Need to import single configs? Switch to Config tab.";
+            }
+        }
+        public static string saila_invalid_sub_url {
+            get {
+                return ResourceManager.GetString("saila_invalid_sub_url", resourceCulture) ?? "Please enter a valid http:// or https:// subscription link";
+            }
+        }
     }
 }
