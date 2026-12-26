@@ -239,15 +239,27 @@ public class SemanticVersion : IEquatable<SemanticVersion>, IComparable
         var leftIsNum = ulong.TryParse(left, out var leftNum);
         var rightIsNum = ulong.TryParse(right, out var rightNum);
 
-        return (leftIsNum, rightIsNum) switch
+        if (leftIsNum && rightIsNum)
         {
-            (true, true) => leftNum.CompareTo(rightNum),
+            return leftNum.CompareTo(rightNum);
+        }
+        if (leftIsNum != rightIsNum)
+        {
+            return leftIsNum ? -1 : 1;
+        }
 
-            (false, true) => 1,
-            (true, false) => -1,
+        // Saila: compare same-prefix numeric suffixes (e.g. b10 vs b8) numerically.
+        var lDigits = left.Length;
+        while (lDigits > 0 && char.IsAsciiDigit(left[lDigits - 1])) lDigits--;
+        var rDigits = right.Length;
+        while (rDigits > 0 && char.IsAsciiDigit(right[rDigits - 1])) rDigits--;
+        if (lDigits < left.Length && rDigits < right.Length && left[..lDigits].SequenceEqual(right[..rDigits])
+            && ulong.TryParse(left[lDigits..], out var lSuffix) && ulong.TryParse(right[rDigits..], out var rSuffix))
+        {
+            return lSuffix.CompareTo(rSuffix);
+        }
 
-            (false, false) => left.SequenceCompareTo(right),
-        };
+        return left.SequenceCompareTo(right);
     }
 
     #endregion Private
