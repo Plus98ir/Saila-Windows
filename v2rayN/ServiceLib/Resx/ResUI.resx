@@ -2195,4 +2195,28 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_nogroup_delete_all" xml:space="preserve">
     <value>Delete all</value>
   </data>
+  <data name="saila_custom_rules" xml:space="preserve">
+    <value>Custom Rules</value>
+  </data>
+  <data name="saila_custom_rules_hint" xml:space="preserve">
+    <value>Send specific domains, IPs, or apps direct, through proxy, or block them</value>
+  </data>
+  <data name="saila_custom_rules_input_hint" xml:space="preserve">
+    <value>domain.com, 1.2.3.4/24, or app.exe</value>
+  </data>
+  <data name="saila_custom_rules_empty" xml:space="preserve">
+    <value>No custom rules yet — add a domain, IP, or app above.</value>
+  </data>
+  <data name="saila_rule_direct" xml:space="preserve">
+    <value>Direct</value>
+  </data>
+  <data name="saila_rule_proxy" xml:space="preserve">
+    <value>Proxy</value>
+  </data>
+  <data name="saila_rule_block" xml:space="preserve">
+    <value>Block</value>
+  </data>
+  <data name="saila_advanced_editor" xml:space="preserve">
+    <value>Advanced editor</value>
+  </data>
 </root>

@@ -378,6 +378,10 @@
             <Style
                 x:Key="DefContextMenu"
                 TargetType="{x:Type ContextMenu}">
+                <Style.Resources>
+                    <Style BasedOn="{StaticResource SailaMenuItemStyle}" TargetType="{x:Type MenuItem}" />
+                    <Style BasedOn="{StaticResource SailaMenuSeparatorStyle}" TargetType="{x:Type Separator}" />
+                </Style.Resources>
                 <Setter Property="FontSize" Value="12.5" />
                 <Setter Property="FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
                 <Setter Property="Foreground" Value="{DynamicResource SailaPopupFg}" />

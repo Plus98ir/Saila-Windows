@@ -5905,5 +5905,45 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("saila_nogroup_delete_all", resourceCulture) ?? "Delete all";
             }
         }
+        public static string saila_custom_rules {
+            get {
+                return ResourceManager.GetString("saila_custom_rules", resourceCulture) ?? "Custom Rules";
+            }
+        }
+        public static string saila_custom_rules_hint {
+            get {
+                return ResourceManager.GetString("saila_custom_rules_hint", resourceCulture) ?? "Send specific domains, IPs, or apps direct, through proxy, or block them";
+            }
+        }
+        public static string saila_custom_rules_input_hint {
+            get {
+                return ResourceManager.GetString("saila_custom_rules_input_hint", resourceCulture) ?? "domain.com, 1.2.3.4/24, or app.exe";
+            }
+        }
+        public static string saila_custom_rules_empty {
+            get {
+                return ResourceManager.GetString("saila_custom_rules_empty", resourceCulture) ?? "No custom rules yet — add a domain, IP, or app above.";
+            }
+        }
+        public static string saila_rule_direct {
+            get {
+                return ResourceManager.GetString("saila_rule_direct", resourceCulture) ?? "Direct";
+            }
+        }
+        public static string saila_rule_proxy {
+            get {
+                return ResourceManager.GetString("saila_rule_proxy", resourceCulture) ?? "Proxy";
+            }
+        }
+        public static string saila_rule_block {
+            get {
+                return ResourceManager.GetString("saila_rule_block", resourceCulture) ?? "Block";
+            }
+        }
+        public static string saila_advanced_editor {
+            get {
+                return ResourceManager.GetString("saila_advanced_editor", resourceCulture) ?? "Advanced editor";
+            }
+        }
     }
 }

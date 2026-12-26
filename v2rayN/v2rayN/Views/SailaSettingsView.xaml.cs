@@ -204,6 +204,11 @@ public partial class SailaSettingsView : UserControl
         await SailaConnection.SetModeAsync(mode);
     }
 
+    private async void BtnCustomRules_Click(object sender, RoutedEventArgs e)
+    {
+        await MaterialDesignThemes.Wpf.DialogHost.Show(new SailaCustomRulesView(), "RootDialog");
+    }
+
     private async void CmbRouting_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_initializing) return;
@@ -679,6 +684,9 @@ public partial class SailaSettingsView : UserControl
 
         txtModeLabel.Foreground = textPrimary;
         txtRoutingLabel.Foreground = textPrimary;
+        txtCustomRulesLabel.Foreground = textPrimary;
+        txtCustomRulesHint.Foreground = textSecondary;
+        iconCustomRulesChev.Foreground = textSecondary;
         txtAutoRunLabel.Foreground = textPrimary;
         txtShowAllLabel.Foreground = textPrimary;
         txtShowAllHint.Foreground = textSecondary;

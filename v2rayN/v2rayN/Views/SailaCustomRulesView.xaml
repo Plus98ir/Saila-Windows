@@ -1,0 +1,238 @@
+<UserControl
+    x:Class="v2rayN.Views.SailaCustomRulesView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
+    Width="460">
+    <Border
+        x:Name="card"
+        Padding="20"
+        Background="#141519"
+        BorderBrush="#2A2C33"
+        BorderThickness="1"
+        CornerRadius="22">
+        <Border.Effect>
+            <DropShadowEffect x:Name="glowCard" BlurRadius="24" Opacity="0.35" ShadowDepth="0" Color="#F97316" />
+        </Border.Effect>
+        <StackPanel>
+            <!-- Header -->
+            <Grid Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock
+                        x:Name="txtTitle"
+                        FontSize="17"
+                        FontWeight="Bold"
+                        Foreground="#FFFFFF"
+                        Text="{x:Static resx:ResUI.saila_custom_rules}" />
+                    <TextBlock
+                        x:Name="txtActiveRouting"
+                        Margin="0,3,0,0"
+                        FontSize="11.5"
+                        Foreground="#94A3B8"
+                        Text="" />
+                </StackPanel>
+                <Button
+                    x:Name="btnCloseTop"
+                    Grid.Column="1"
+                    Width="30"
+                    Height="30"
+                    VerticalAlignment="Top"
+                    Cursor="Hand"
+                    Click="BtnClose_Click"
+                    Style="{StaticResource MaterialDesignFlatButton}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="Transparent" CornerRadius="15">
+                                <materialDesign:PackIcon
+                                    x:Name="iconClose"
+                                    Kind="Close"
+                                    Width="18"
+                                    Height="18"
+                                    Foreground="#94A3B8"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center" />
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+
+            <!-- Action Pills: Direct | Proxy | Block -->
+            <Border
+                x:Name="borderActions"
+                CornerRadius="16"
+                Padding="3"
+                Margin="0,0,0,10"
+                Background="#1F222A"
+                BorderBrush="#2A2C33"
+                BorderThickness="1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Button x:Name="btnActDirect" Grid.Column="0" Height="30" Cursor="Hand" Click="BtnActDirect_Click" Style="{StaticResource MaterialDesignFlatButton}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border CornerRadius="13" Background="{TemplateBinding Background}">
+                                    <TextBlock Text="{x:Static resx:ResUI.saila_rule_direct}" FontSize="12" FontWeight="SemiBold" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <Button x:Name="btnActProxy" Grid.Column="1" Height="30" Cursor="Hand" Click="BtnActProxy_Click" Style="{StaticResource MaterialDesignFlatButton}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border CornerRadius="13" Background="{TemplateBinding Background}">
+                                    <TextBlock Text="{x:Static resx:ResUI.saila_rule_proxy}" FontSize="12" FontWeight="SemiBold" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <Button x:Name="btnActBlock" Grid.Column="2" Height="30" Cursor="Hand" Click="BtnActBlock_Click" Style="{StaticResource MaterialDesignFlatButton}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border CornerRadius="13" Background="{TemplateBinding Background}">
+                                    <TextBlock Text="{x:Static resx:ResUI.saila_rule_block}" FontSize="12" FontWeight="SemiBold" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Input + Add button -->
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border
+                    x:Name="borderInput"
+                    Grid.Column="0"
+                    Height="40"
+                    CornerRadius="12"
+                    Padding="12,0"
+                    Background="#1F222A"
+                    BorderBrush="#2A2C33"
+                    BorderThickness="1">
+                    <TextBox
+                        x:Name="txtRuleInput"
+                        VerticalAlignment="Center"
+                        FontSize="12.5"
+                        Foreground="#FFFFFF"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        KeyDown="TxtRuleInput_KeyDown"
+                        materialDesign:TextFieldAssist.DecorationVisibility="Collapsed"
+                        materialDesign:HintAssist.Hint="{x:Static resx:ResUI.saila_custom_rules_input_hint}"
+                        materialDesign:HintAssist.Foreground="#64748B" />
+                </Border>
+
+                <Button
+                    x:Name="btnAddRule"
+                    Grid.Column="1"
+                    Height="40"
+                    Margin="8,0,0,0"
+                    Padding="16,0"
+                    Cursor="Hand"
+                    Click="BtnAddRule_Click"
+                    Style="{StaticResource MaterialDesignFlatButton}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Padding="{TemplateBinding Padding}" CornerRadius="12" Background="{TemplateBinding Background}">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <materialDesign:PackIcon Kind="Plus" Width="16" Height="16" Foreground="#FFFFFF" VerticalAlignment="Center" />
+                                    <TextBlock Margin="4,0,0,0" Text="{x:Static resx:ResUI.saila_add}" FontSize="12.5" FontWeight="SemiBold" Foreground="#FFFFFF" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+
+            <!-- Rules List -->
+            <Border
+                x:Name="borderList"
+                CornerRadius="14"
+                Padding="8"
+                Margin="0,0,0,12"
+                MinHeight="120"
+                MaxHeight="250"
+                Background="#10FFFFFF"
+                BorderBrush="#22FFFFFF"
+                BorderThickness="1">
+                <Grid>
+                    <ScrollViewer
+                        x:Name="scrollRules"
+                        VerticalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Disabled"
+                        Focusable="False">
+                        <StackPanel x:Name="panelRules" />
+                    </ScrollViewer>
+                    <TextBlock
+                        x:Name="txtEmpty"
+                        Text="{x:Static resx:ResUI.saila_custom_rules_empty}"
+                        FontSize="12"
+                        Foreground="#64748B"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap"
+                        Margin="16" />
+                </Grid>
+            </Border>
+
+            <!-- Footer -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button
+                    x:Name="btnAdvanced"
+                    Grid.Column="0"
+                    Height="34"
+                    Padding="8,0"
+                    Cursor="Hand"
+                    Click="BtnAdvanced_Click"
+                    Style="{StaticResource MaterialDesignFlatButton}">
+                    <TextBlock
+                        x:Name="txtAdvanced"
+                        Text="{x:Static resx:ResUI.saila_advanced_editor}"
+                        FontSize="12"
+                        Foreground="#94A3B8" />
+                </Button>
+
+                <Button
+                    x:Name="btnDone"
+                    Grid.Column="2"
+                    Height="36"
+                    Padding="20,0"
+                    Cursor="Hand"
+                    Click="BtnClose_Click"
+                    Style="{StaticResource MaterialDesignFlatButton}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Padding="{TemplateBinding Padding}" CornerRadius="18" Background="{TemplateBinding Background}">
+                                <TextBlock Text="{x:Static resx:ResUI.TbConfirm}" FontSize="13" FontWeight="SemiBold" Foreground="#FFFFFF" VerticalAlignment="Center" />
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>

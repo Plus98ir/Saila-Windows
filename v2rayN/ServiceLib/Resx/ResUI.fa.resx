@@ -2063,4 +2063,28 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_nogroup_delete_all" xml:space="preserve">
     <value>حذف همه</value>
   </data>
+  <data name="saila_custom_rules" xml:space="preserve">
+    <value>قوانین سفارشی</value>
+  </data>
+  <data name="saila_custom_rules_hint" xml:space="preserve">
+    <value>دامنه، IP یا برنامه دلخواه را مستقیم، از فیلترشکن یا مسدود کنید</value>
+  </data>
+  <data name="saila_custom_rules_input_hint" xml:space="preserve">
+    <value>مثلاً: example.com یا 1.2.3.4/24 یا app.exe</value>
+  </data>
+  <data name="saila_custom_rules_empty" xml:space="preserve">
+    <value>هنوز قانون سفارشی ندارید — بالا دامنه، IP یا نام برنامه وارد کنید.</value>
+  </data>
+  <data name="saila_rule_direct" xml:space="preserve">
+    <value>مستقیم</value>
+  </data>
+  <data name="saila_rule_proxy" xml:space="preserve">
+    <value>پروکسی</value>
+  </data>
+  <data name="saila_rule_block" xml:space="preserve">
+    <value>مسدود</value>
+  </data>
+  <data name="saila_advanced_editor" xml:space="preserve">
+    <value>ویرایشگر پیشرفته</value>
+  </data>
 </root>

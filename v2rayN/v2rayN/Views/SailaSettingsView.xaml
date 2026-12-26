@@ -165,7 +165,7 @@
                     <Separator x:Name="sepAutoRouting" Background="#20FFFFFF" Margin="0,0,0,12" />
 
                     <!-- Routing -->
-                    <Grid Margin="0,0,0,14">
+                    <Grid Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="200" />
@@ -180,6 +180,29 @@
                             Style="{StaticResource SailaComboBoxStyle}"
                             SelectionChanged="CmbRouting_SelectionChanged" />
                     </Grid>
+
+                    <!-- Custom Rules row -->
+                    <Button
+                        x:Name="btnCustomRules"
+                        Height="Auto"
+                        Margin="0,0,0,12"
+                        Padding="0"
+                        HorizontalContentAlignment="Stretch"
+                        Cursor="Hand"
+                        Click="BtnCustomRules_Click"
+                        Style="{StaticResource MaterialDesignFlatButton}">
+                        <Grid Margin="0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock x:Name="txtCustomRulesLabel" Text="{x:Static resx:ResUI.saila_custom_rules}" FontSize="13" Foreground="#FFFFFF" />
+                                <TextBlock x:Name="txtCustomRulesHint" Text="{x:Static resx:ResUI.saila_custom_rules_hint}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,2,8,0" />
+                            </StackPanel>
+                            <materialDesign:PackIcon x:Name="iconCustomRulesChev" Grid.Column="1" Kind="ChevronRight" Width="18" Height="18" Foreground="#94A3B8" VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
 
                     <Separator x:Name="sep2" Background="#20FFFFFF" Margin="0,0,0,12" />
 
