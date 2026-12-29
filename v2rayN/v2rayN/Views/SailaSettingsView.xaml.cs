@@ -114,6 +114,9 @@ public partial class SailaSettingsView : UserControl
         togAutoRouting.IsChecked = _config.UiItem.SailaAutoRouting;
         UpdateAutoRoutingStatus();
 
+        // Fake DNS
+        togFakeDns.IsChecked = _config.SimpleDNSItem.FakeIP == true;
+
         // Auto Run
         togAutoRun.IsChecked = _config.GuiItem.AutoRun;
 
@@ -253,6 +256,29 @@ public partial class SailaSettingsView : UserControl
     {
         _config.UiItem.SailaAutoSwitch = togAutoSwitch.IsChecked == true;
         await ConfigHandler.SaveConfig(_config);
+    }
+
+    private async void TogFakeDns_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_initializing)
+        {
+            return;
+        }
+        bool on = togFakeDns.IsChecked == true;
+        if ((_config.SimpleDNSItem.FakeIP == true) == on)
+        {
+            return;
+        }
+        _config.SimpleDNSItem.FakeIP = on;
+        if (on && _config.SimpleDNSItem.FakeIPRange.IsNullOrEmpty())
+        {
+            _config.SimpleDNSItem.FakeIPRange = Global.FakeIPRanges.First();
+        }
+        await ConfigHandler.SaveConfig(_config);
+        if (Application.Current.MainWindow is MainWindow { ViewModel: { } vm })
+        {
+            await vm.Reload();
+        }
     }
 
     private async void TogAutoRun_Click(object sender, RoutedEventArgs e)
@@ -687,6 +713,8 @@ public partial class SailaSettingsView : UserControl
         txtCustomRulesLabel.Foreground = textPrimary;
         txtCustomRulesHint.Foreground = textSecondary;
         iconCustomRulesChev.Foreground = textSecondary;
+        txtFakeDnsLabel.Foreground = textPrimary;
+        txtFakeDnsHint.Foreground = textSecondary;
         txtAutoRunLabel.Foreground = textPrimary;
         txtShowAllLabel.Foreground = textPrimary;
         txtShowAllHint.Foreground = textSecondary;
@@ -728,6 +756,7 @@ public partial class SailaSettingsView : UserControl
         iconChev2.Foreground = textSecondary;
 
         sep1.Background = sepBrush;
+        sepFakeDns.Background = sepBrush;
         sep2.Background = sepBrush;
         sepAutoSwitch.Background = sepBrush;
         sepAutoRouting.Background = sepBrush;

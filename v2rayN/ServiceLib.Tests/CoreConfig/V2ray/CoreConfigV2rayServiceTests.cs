@@ -731,4 +731,62 @@ public class CoreConfigV2rayServiceTests
         await proxyOutbound.Should().NotBeNull();
         await proxyOutbound!.protocol.Should().BeEqualTo("shadowsocks");
     }
+
+    [Test]
+    public async Task GenerateClientConfigContent_FakeDnsEnabled_IranDirect_ShouldEmitFakeDnsAndFallback()
+    {
+        var config = CoreConfigTestFactory.CreateConfigWithTun(ECoreType.Xray, enableIPv6Address: false);
+        config.SimpleDNSItem.FakeIP = true;
+        config.SimpleDNSItem.FakeIPRange = "198.18.0.0/15";
+        config.SimpleDNSItem.GlobalFakeIp = true;
+        config.Inbound.First().SniffingEnabled = false;
+        CoreConfigTestFactory.BindAppManagerConfig(config);
+
+        var node = CoreConfigTestFactory.CreateVmessNode(ECoreType.Xray, "n-main", "main");
+        var context = CoreConfigTestFactory.CreateContext(config, node, ECoreType.Xray) with
+        {
+            RoutingItem = new RoutingItem
+            {
+                Id = "r-iran-fake",
+                Remarks = "V4-Iran direct (Saila)",
+                RuleSet = JsonUtils.Serialize(new List<RulesItem>
+                {
+                    new() { Enabled = true, OutboundTag = Global.DirectTag, Domain = ["geosite:private"] },
+                    new() { Enabled = true, OutboundTag = Global.DirectTag, Domain = ["geosite:category-ir", "domain:ir"] },
+                }),
+                DomainStrategy = Global.AsIs,
+                DomainStrategy4Singbox = string.Empty,
+            }
+        };
+
+        var result = new CoreConfigV2rayService(context).GenerateClientConfigContent();
+
+        await result.Success.Should().BeTrue();
+        var cfg = JsonUtils.Deserialize<V2rayConfig>(result.Data!.ToString())!;
+        await cfg.fakedns.Should().NotBeNull();
+        await cfg.fakedns!.ipPool.Should().BeEqualTo("198.18.0.0/15");
+
+        // Sniffing must be forced on with fakedns in destOverride for both mixed and tun inbounds
+        var mixedInbound = cfg.inbounds.First(i => i.protocol == nameof(EInboundProtocol.mixed));
+        var tunInbound = cfg.inbounds.First(i => i.protocol == "tun");
+        await mixedInbound.sniffing.enabled.Should().BeTrue();
+        await mixedInbound.sniffing.destOverride.Should().Contain("fakedns");
+        await tunInbound.sniffing.enabled.Should().BeTrue();
+        await tunInbound.sniffing.destOverride.Should().Contain("fakedns");
+
+        // Fallback "fakedns" must be present in dns.servers so unmatched foreign domains use FakeDNS,
+        // while geosite:private stays on direct DNS before any fakedns rule.
+        var dns = JsonUtils.Deserialize<Dns4Ray>(JsonUtils.Serialize(cfg.dns))!;
+        var serverStrings = dns.servers.Select(s => s?.ToString() ?? string.Empty).ToList();
+        await serverStrings.Should().Contain("fakedns");
+
+        var dnsObjects = dns.servers
+            .Select(s => s is string ? null : JsonUtils.Deserialize<DnsServer4Ray>(JsonUtils.Serialize(s)))
+            .Where(s => s is not null)
+            .Cast<DnsServer4Ray>()
+            .ToList();
+        var fakednsWithPrivate = dnsObjects.Any(s =>
+            s.address == "fakedns" && s.domains?.Contains("geosite:private") == true);
+        await fakednsWithPrivate.Should().BeFalse();
+    }
 }

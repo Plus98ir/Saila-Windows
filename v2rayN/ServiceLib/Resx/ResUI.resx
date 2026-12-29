@@ -2219,4 +2219,85 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_advanced_editor" xml:space="preserve">
     <value>Advanced editor</value>
   </data>
+  <data name="saila_fake_dns" xml:space="preserve">
+    <value>Fake DNS</value>
+  </data>
+  <data name="saila_fake_dns_hint" xml:space="preserve">
+    <value>Respond to DNS with fake IPs for faster connections and zero DNS leaks</value>
+  </data>
+  <data name="saila_routing_title" xml:space="preserve">
+    <value>Advanced Rules</value>
+  </data>
+  <data name="saila_routing_profiles" xml:space="preserve">
+    <value>Routing profiles</value>
+  </data>
+  <data name="saila_routing_active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="saila_routing_set_active" xml:space="preserve">
+    <value>Set active</value>
+  </data>
+  <data name="saila_routing_new_profile" xml:space="preserve">
+    <value>New profile</value>
+  </data>
+  <data name="saila_routing_rename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="saila_routing_reset" xml:space="preserve">
+    <value>Reset defaults</value>
+  </data>
+  <data name="saila_routing_domain_strategy" xml:space="preserve">
+    <value>Domain strategy</value>
+  </data>
+  <data name="saila_routing_rules" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="saila_routing_add_rule" xml:space="preserve">
+    <value>Add rule</value>
+  </data>
+  <data name="saila_routing_edit_rule" xml:space="preserve">
+    <value>Edit rule</value>
+  </data>
+  <data name="saila_routing_import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="saila_routing_export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="saila_routing_empty" xml:space="preserve">
+    <value>No rules in this profile yet.</value>
+  </data>
+  <data name="saila_routing_profile_name" xml:space="preserve">
+    <value>Profile name</value>
+  </data>
+  <data name="saila_routing_delete_confirm" xml:space="preserve">
+    <value>Click again to delete this profile</value>
+  </data>
+  <data name="saila_rule_remarks" xml:space="preserve">
+    <value>Remarks</value>
+  </data>
+  <data name="saila_rule_domains" xml:space="preserve">
+    <value>Domains</value>
+  </data>
+  <data name="saila_rule_ips" xml:space="preserve">
+    <value>IPs / CIDRs</value>
+  </data>
+  <data name="saila_rule_apps" xml:space="preserve">
+    <value>Apps / Processes</value>
+  </data>
+  <data name="saila_rule_port" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="saila_rule_network" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="saila_rule_protocol" xml:space="preserve">
+    <value>Protocol</value>
+  </data>
+  <data name="saila_rule_type" xml:space="preserve">
+    <value>Rule type</value>
+  </data>
+  <data name="saila_rule_any" xml:space="preserve">
+    <value>Any</value>
+  </data>
 </root>

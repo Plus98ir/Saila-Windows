@@ -2087,4 +2087,85 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_advanced_editor" xml:space="preserve">
     <value>ویرایشگر پیشرفته</value>
   </data>
+  <data name="saila_fake_dns" xml:space="preserve">
+    <value>جعل DNS (Fake DNS)</value>
+  </data>
+  <data name="saila_fake_dns_hint" xml:space="preserve">
+    <value>پاسخ آنی DNS با IP مجازی برای اتصال سریع‌تر و جلوگیری از نشت DNS</value>
+  </data>
+  <data name="saila_routing_title" xml:space="preserve">
+    <value>قوانین پیشرفته</value>
+  </data>
+  <data name="saila_routing_profiles" xml:space="preserve">
+    <value>پروفایل‌های مسیریابی</value>
+  </data>
+  <data name="saila_routing_active" xml:space="preserve">
+    <value>فعال</value>
+  </data>
+  <data name="saila_routing_set_active" xml:space="preserve">
+    <value>فعال‌سازی</value>
+  </data>
+  <data name="saila_routing_new_profile" xml:space="preserve">
+    <value>پروفایل جدید</value>
+  </data>
+  <data name="saila_routing_rename" xml:space="preserve">
+    <value>تغییر نام</value>
+  </data>
+  <data name="saila_routing_reset" xml:space="preserve">
+    <value>بازنشانی پیش‌فرض‌ها</value>
+  </data>
+  <data name="saila_routing_domain_strategy" xml:space="preserve">
+    <value>استراتژی دامنه</value>
+  </data>
+  <data name="saila_routing_rules" xml:space="preserve">
+    <value>قوانین</value>
+  </data>
+  <data name="saila_routing_add_rule" xml:space="preserve">
+    <value>افزودن قانون</value>
+  </data>
+  <data name="saila_routing_edit_rule" xml:space="preserve">
+    <value>ویرایش قانون</value>
+  </data>
+  <data name="saila_routing_import" xml:space="preserve">
+    <value>ورود از کلیپ‌بورد</value>
+  </data>
+  <data name="saila_routing_export" xml:space="preserve">
+    <value>کپی JSON</value>
+  </data>
+  <data name="saila_routing_empty" xml:space="preserve">
+    <value>هنوز قانونی در این پروفایل نیست.</value>
+  </data>
+  <data name="saila_routing_profile_name" xml:space="preserve">
+    <value>نام پروفایل</value>
+  </data>
+  <data name="saila_routing_delete_confirm" xml:space="preserve">
+    <value>برای حذف این پروفایل دوباره کلیک کنید</value>
+  </data>
+  <data name="saila_rule_remarks" xml:space="preserve">
+    <value>توضیح</value>
+  </data>
+  <data name="saila_rule_domains" xml:space="preserve">
+    <value>دامنه‌ها</value>
+  </data>
+  <data name="saila_rule_ips" xml:space="preserve">
+    <value>آی‌پی‌ها / CIDR</value>
+  </data>
+  <data name="saila_rule_apps" xml:space="preserve">
+    <value>برنامه‌ها (Process)</value>
+  </data>
+  <data name="saila_rule_port" xml:space="preserve">
+    <value>پورت</value>
+  </data>
+  <data name="saila_rule_network" xml:space="preserve">
+    <value>شبکه</value>
+  </data>
+  <data name="saila_rule_protocol" xml:space="preserve">
+    <value>پروتکل</value>
+  </data>
+  <data name="saila_rule_type" xml:space="preserve">
+    <value>نوع قانون</value>
+  </data>
+  <data name="saila_rule_any" xml:space="preserve">
+    <value>همه</value>
+  </data>
 </root>

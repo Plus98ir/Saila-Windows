@@ -204,6 +204,27 @@
                         </Grid>
                     </Button>
 
+                    <Separator x:Name="sepFakeDns" Background="#20FFFFFF" Margin="0,0,0,12" />
+
+                    <!-- Fake DNS -->
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock x:Name="txtFakeDnsLabel" Text="{x:Static resx:ResUI.saila_fake_dns}" FontSize="13" Foreground="#FFFFFF" />
+                            <TextBlock x:Name="txtFakeDnsHint" Text="{x:Static resx:ResUI.saila_fake_dns_hint}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,2,8,0" />
+                        </StackPanel>
+                        <ToggleButton
+                            Grid.Column="1"
+                            x:Name="togFakeDns"
+                            AutomationProperties.Name="Fake DNS"
+                            Cursor="Hand"
+                            Checked="TogFakeDns_Changed"
+                            Unchecked="TogFakeDns_Changed" />
+                    </Grid>
+
                     <Separator x:Name="sep2" Background="#20FFFFFF" Margin="0,0,0,12" />
 
                     <!-- Start with Windows -->

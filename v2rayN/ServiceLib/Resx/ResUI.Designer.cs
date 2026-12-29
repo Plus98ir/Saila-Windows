@@ -5945,5 +5945,140 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("saila_advanced_editor", resourceCulture) ?? "Advanced editor";
             }
         }
+        public static string saila_fake_dns {
+            get {
+                return ResourceManager.GetString("saila_fake_dns", resourceCulture) ?? "Fake DNS";
+            }
+        }
+        public static string saila_fake_dns_hint {
+            get {
+                return ResourceManager.GetString("saila_fake_dns_hint", resourceCulture) ?? "Respond to DNS with fake IPs for faster connections and zero DNS leaks";
+            }
+        }
+        public static string saila_routing_title {
+            get {
+                return ResourceManager.GetString("saila_routing_title", resourceCulture) ?? "Advanced Rules";
+            }
+        }
+        public static string saila_routing_profiles {
+            get {
+                return ResourceManager.GetString("saila_routing_profiles", resourceCulture) ?? "Routing profiles";
+            }
+        }
+        public static string saila_routing_active {
+            get {
+                return ResourceManager.GetString("saila_routing_active", resourceCulture) ?? "Active";
+            }
+        }
+        public static string saila_routing_set_active {
+            get {
+                return ResourceManager.GetString("saila_routing_set_active", resourceCulture) ?? "Set active";
+            }
+        }
+        public static string saila_routing_new_profile {
+            get {
+                return ResourceManager.GetString("saila_routing_new_profile", resourceCulture) ?? "New profile";
+            }
+        }
+        public static string saila_routing_rename {
+            get {
+                return ResourceManager.GetString("saila_routing_rename", resourceCulture) ?? "Rename";
+            }
+        }
+        public static string saila_routing_reset {
+            get {
+                return ResourceManager.GetString("saila_routing_reset", resourceCulture) ?? "Reset defaults";
+            }
+        }
+        public static string saila_routing_domain_strategy {
+            get {
+                return ResourceManager.GetString("saila_routing_domain_strategy", resourceCulture) ?? "Domain strategy";
+            }
+        }
+        public static string saila_routing_rules {
+            get {
+                return ResourceManager.GetString("saila_routing_rules", resourceCulture) ?? "Rules";
+            }
+        }
+        public static string saila_routing_add_rule {
+            get {
+                return ResourceManager.GetString("saila_routing_add_rule", resourceCulture) ?? "Add rule";
+            }
+        }
+        public static string saila_routing_edit_rule {
+            get {
+                return ResourceManager.GetString("saila_routing_edit_rule", resourceCulture) ?? "Edit rule";
+            }
+        }
+        public static string saila_routing_import {
+            get {
+                return ResourceManager.GetString("saila_routing_import", resourceCulture) ?? "Import";
+            }
+        }
+        public static string saila_routing_export {
+            get {
+                return ResourceManager.GetString("saila_routing_export", resourceCulture) ?? "Export";
+            }
+        }
+        public static string saila_routing_empty {
+            get {
+                return ResourceManager.GetString("saila_routing_empty", resourceCulture) ?? "No rules in this profile yet.";
+            }
+        }
+        public static string saila_routing_profile_name {
+            get {
+                return ResourceManager.GetString("saila_routing_profile_name", resourceCulture) ?? "Profile name";
+            }
+        }
+        public static string saila_routing_delete_confirm {
+            get {
+                return ResourceManager.GetString("saila_routing_delete_confirm", resourceCulture) ?? "Click again to delete this profile";
+            }
+        }
+        public static string saila_rule_remarks {
+            get {
+                return ResourceManager.GetString("saila_rule_remarks", resourceCulture) ?? "Remarks";
+            }
+        }
+        public static string saila_rule_domains {
+            get {
+                return ResourceManager.GetString("saila_rule_domains", resourceCulture) ?? "Domains";
+            }
+        }
+        public static string saila_rule_ips {
+            get {
+                return ResourceManager.GetString("saila_rule_ips", resourceCulture) ?? "IPs / CIDRs";
+            }
+        }
+        public static string saila_rule_apps {
+            get {
+                return ResourceManager.GetString("saila_rule_apps", resourceCulture) ?? "Apps / Processes";
+            }
+        }
+        public static string saila_rule_port {
+            get {
+                return ResourceManager.GetString("saila_rule_port", resourceCulture) ?? "Port";
+            }
+        }
+        public static string saila_rule_network {
+            get {
+                return ResourceManager.GetString("saila_rule_network", resourceCulture) ?? "Network";
+            }
+        }
+        public static string saila_rule_protocol {
+            get {
+                return ResourceManager.GetString("saila_rule_protocol", resourceCulture) ?? "Protocol";
+            }
+        }
+        public static string saila_rule_type {
+            get {
+                return ResourceManager.GetString("saila_rule_type", resourceCulture) ?? "Rule type";
+            }
+        }
+        public static string saila_rule_any {
+            get {
+                return ResourceManager.GetString("saila_rule_any", resourceCulture) ?? "Any";
+            }
+        }
     }
 }

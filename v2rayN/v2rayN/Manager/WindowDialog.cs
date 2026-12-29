@@ -9,8 +9,9 @@ public class WindowDialog : IWindowDialog
     {
         var owner = Application.Current.MainWindow;
 
-        // Saila: server forms open inside the main window, in the Saila look.
-        if (owner is v2rayN.Views.MainWindow main && vm is AddServerViewModel or AddServer2ViewModel)
+        // Saila: server and routing forms open inside the main window, in the Saila look.
+        if (owner is v2rayN.Views.MainWindow main
+            && vm is AddServerViewModel or AddServer2ViewModel or RoutingSettingViewModel)
         {
             return main.ShowEditPageAsync(vm);
         }

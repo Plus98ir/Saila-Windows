@@ -282,17 +282,27 @@ public partial class CoreConfigV2rayService
 
         if (simpleDNSItem.FakeIP == true)
         {
+            GenFakeDns();
+
+            // Never send LAN/private hostnames to FakeDNS; keep them on direct DNS.
+            var privateDomains = directGeositeList
+                .Where(d => string.Equals(d, "geosite:private", StringComparison.OrdinalIgnoreCase))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (privateDomains.Count > 0)
+            {
+                AddDnsServers(directDNSAddress, privateDomains, true);
+            }
+
             var fakeIPMatchDomain = new HashSet<string>(proxyDomainList);
             fakeIPMatchDomain.UnionWith(proxyGeositeList);
             if (simpleDNSItem.GlobalFakeIp != false)
             {
                 fakeIPMatchDomain.UnionWith(directDomainList);
-                fakeIPMatchDomain.UnionWith(directGeositeList);
+                fakeIPMatchDomain.UnionWith(directGeositeList.Except(privateDomains));
                 fakeIPMatchDomain.UnionWith(expectedDomainList);
             }
             if (fakeIPMatchDomain.Count > 0)
             {
-                GenFakeDns();
                 AddDnsServers(["fakedns"], fakeIPMatchDomain);
             }
         }
@@ -313,6 +323,11 @@ public partial class CoreConfigV2rayService
             var isAnyPort = string.IsNullOrEmpty(lastRule.Port) || lastRule.Port == "0-65535";
             var isAnyNetwork = string.IsNullOrEmpty(lastRule.Network) || lastRule.Network == "tcp,udp";
             useDirectDns = noDomain && noProcess && isAnyIp && isAnyPort && isAnyNetwork;
+        }
+
+        if (simpleDNSItem.FakeIP == true && (!useDirectDns || simpleDNSItem.GlobalFakeIp != false))
+        {
+            dnsItem.servers.Add("fakedns");
         }
 
         if (!useDirectDns)

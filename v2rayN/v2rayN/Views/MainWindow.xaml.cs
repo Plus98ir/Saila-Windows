@@ -428,6 +428,7 @@ public partial class MainWindow
             AddServerViewModel server => new SailaEditView { ViewModel = server },
             AddServer2ViewModel custom => new SailaEditCustomView { ViewModel = custom },
             SubEditViewModel sub => new SailaEditSubView { ViewModel = sub },
+            RoutingSettingViewModel routing => new SailaRoutingView { ViewModel = routing },
             _ => throw new ArgumentException(vm.GetType().Name),
         };
         if (_currentPage != SailaPage.Edit)
@@ -438,7 +439,7 @@ public partial class MainWindow
         _editResult = new TaskCompletionSource<bool>();
         var result = _editResult.Task;
         page.SetWide(_isWide);
-        page.Cancelled += () => LeaveEditPage(false);
+        page.Cancelled += () => LeaveEditPage(vm is RoutingSettingViewModel r && r.IsModified);
         if (vm is ServiceLib.Base.ICloseable closeable)
         {
             closeable.RequestClose += (_, _) => Application.Current.Dispatcher.Invoke(() => LeaveEditPage(true));

@@ -84,9 +84,12 @@ public partial class CoreConfigV2rayService
                 {
                     tunInbound.settings.autoOutboundsInterface = bindInterface;
                 }
-                tunInbound.sniffing = inbound.sniffing;
-                // tunInbound.sniffing.routeOnly = inbound.sniffing.routeOnly;
-                tunInbound.sniffing.routeOnly = true;
+                tunInbound.sniffing = new Sniffing4Ray
+                {
+                    enabled = inbound.sniffing.enabled,
+                    destOverride = inbound.sniffing.destOverride?.ToList() ?? [],
+                    routeOnly = true,
+                };
 
                 if (context.IsWindows && _config.TunModeItem.StrictRoute == true)
                 {
@@ -170,8 +173,9 @@ public partial class CoreConfigV2rayService
 
         if (_config.SimpleDNSItem.FakeIP == true)
         {
-            // Ensure destOverride contains "fakedns" if FakeIP is enabled
-            inbound.sniffing.destOverride ??= [];
+            // Ensure sniffing is enabled and destOverride contains "fakedns" if FakeIP is enabled
+            inbound.sniffing.enabled = true;
+            inbound.sniffing.destOverride = inbound.sniffing.destOverride?.ToList() ?? [];
             if (!inbound.sniffing.destOverride.Contains("fakedns"))
             {
                 inbound.sniffing.destOverride.Add("fakedns");
