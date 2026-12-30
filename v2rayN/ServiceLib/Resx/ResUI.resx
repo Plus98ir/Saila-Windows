@@ -2300,4 +2300,16 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_rule_any" xml:space="preserve">
     <value>Any</value>
   </data>
+  <data name="saila_secure" xml:space="preserve">
+    <value>Secure</value>
+  </data>
+  <data name="saila_disconnected" xml:space="preserve">
+    <value>Disconnected</value>
+  </data>
+  <data name="saila_live_traffic" xml:space="preserve">
+    <value>Live Traffic</value>
+  </data>
+  <data name="saila_tap_to_connect" xml:space="preserve">
+    <value>Tap to connect</value>
+  </data>
 </root>

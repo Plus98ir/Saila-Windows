@@ -505,9 +505,9 @@ public partial class MainWindow
         _config.UiItem.SailaPaneOpen = wide;
         iconWinPane.Kind = wide ? PackIconKind.ArrowCollapseHorizontal : PackIconKind.ArrowExpandHorizontal;
         btnWinPane.ToolTip = wide ? "Close the side panel" : "Open the side panel";
-        // The buttons stay, centered under the left column in both layouts, so nothing on the left moves.
+        // Keep the dock centered under the 480px Home column in wide mode (480 - 432) / 2 = 24
         cardNav.HorizontalAlignment = wide ? HorizontalAlignment.Left : HorizontalAlignment.Center;
-        cardNav.Margin = wide ? new Thickness(38, 0, 0, 16) : new Thickness(0, 0, 0, 16); // (480 - 404) / 2
+        cardNav.Margin = wide ? new Thickness(24, 0, 0, 14) : new Thickness(0, 0, 0, 14);
         paneDivider.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
         viewServers.SetWide(wide);
         viewAdd.SetWide(wide);
@@ -670,25 +670,25 @@ public partial class MainWindow
         switch (look)
         {
             case "Glass":
-                navBg = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255));
-                navBorder = new SolidColorBrush(Color.FromArgb(64, 255, 255, 255));
-                inactiveBrush = new SolidColorBrush(Color.FromRgb(0xCB, 0xD5, 0xE1));
+                navBg = new SolidColorBrush(Color.FromArgb(0xD2, 0x12, 0x12, 0x1A));
+                navBorder = new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF));
+                inactiveBrush = new SolidColorBrush(Color.FromRgb(0x9C, 0xA3, 0xAF));
                 break;
             case "Black":
-                navBg = new SolidColorBrush(Color.FromRgb(0x14, 0x15, 0x19));
-                navBorder = new SolidColorBrush(Color.FromRgb(0x2A, 0x2C, 0x33));
+                navBg = new SolidColorBrush(Color.FromRgb(0x10, 0x11, 0x15));
+                navBorder = new SolidColorBrush(Color.FromRgb(0x22, 0x24, 0x2C));
                 inactiveBrush = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
                 break;
             case "White":
-                navBg = Brushes.White;
+                navBg = new SolidColorBrush(Color.FromArgb(0xF5, 0xFF, 0xFF, 0xFF));
                 navBorder = new SolidColorBrush(Color.FromRgb(0xE2, 0xE7, 0xF0));
                 inactiveBrush = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B));
                 break;
             case "Nexus":
             default:
-                navBg = new SolidColorBrush(Color.FromArgb(200, 0x11, 0x1A, 0x33));
-                navBorder = new SolidColorBrush(Color.FromArgb(53, 0x82, 0xA0, 0xFF));
-                inactiveBrush = new SolidColorBrush(Color.FromRgb(0xCB, 0xD5, 0xE1));
+                navBg = new SolidColorBrush(Color.FromArgb(0xDC, 0x11, 0x12, 0x1C));
+                navBorder = new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF));
+                inactiveBrush = new SolidColorBrush(Color.FromRgb(0x9C, 0xA3, 0xAF));
                 break;
         }
         navBg.Freeze();
@@ -697,6 +697,7 @@ public partial class MainWindow
 
         cardNav.Background = navBg;
         cardNav.BorderBrush = navBorder;
+        txtWindowBrand.Foreground = inactiveBrush;
         iconWinMinimize.Foreground = inactiveBrush;
         iconWinClose.Foreground = inactiveBrush;
         iconWinTray.Foreground = inactiveBrush;
@@ -704,14 +705,16 @@ public partial class MainWindow
         paneDivider.Background = navBorder;
         Resources["SailaScrollThumb"] = new SolidColorBrush(look == "White" ? Color.FromArgb(0x55, 0x0F, 0x17, 0x2A) : Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF));
 
-        SetNavButton(btnNavHome, _currentPage == SailaPage.Home, accentBrush, inactiveBrush);
-        SetNavButton(btnNavServers, _currentPage == SailaPage.Servers, accentBrush, inactiveBrush);
-        SetNavButton(btnNavAdd, _currentPage == SailaPage.Add, accentBrush, inactiveBrush);
-        SetNavButton(btnNavSettings, _currentPage == SailaPage.Settings, accentBrush, inactiveBrush);
-        SetNavButton(btnNavMenu, false, accentBrush, inactiveBrush);
-        // The edit form belongs to the servers.
-        var onServers = _currentPage is SailaPage.Servers or SailaPage.Edit;
-        SetNavButton(btnNavServers, onServers, accentBrush, inactiveBrush);
+        var activePillBrush = new SolidColorBrush(Color.FromArgb(whiteLook ? (byte)0xE8 : (byte)0xD8, accentColor.R, accentColor.G, accentColor.B));
+        activePillBrush.Freeze();
+        var activeFgBrush = whiteLook ? new SolidColorBrush(Color.FromRgb(0x0F, 0x17, 0x2A)) : Brushes.White;
+        if (activeFgBrush is SolidColorBrush sfb && !sfb.IsFrozen) sfb.Freeze();
+
+        SetNavButton(btnNavHome, _currentPage == SailaPage.Home, activePillBrush, accentBrush, activeFgBrush, inactiveBrush, whiteLook);
+        SetNavButton(btnNavServers, _currentPage is SailaPage.Servers or SailaPage.Edit, activePillBrush, accentBrush, activeFgBrush, inactiveBrush, whiteLook);
+        SetNavButton(btnNavAdd, _currentPage == SailaPage.Add, activePillBrush, accentBrush, activeFgBrush, inactiveBrush, whiteLook);
+        SetNavButton(btnNavSettings, _currentPage == SailaPage.Settings, activePillBrush, accentBrush, activeFgBrush, inactiveBrush, whiteLook);
+        SetNavButton(btnNavMenu, false, activePillBrush, accentBrush, activeFgBrush, inactiveBrush, whiteLook);
         if (_editPage is FrameworkElement editPage)
         {
             SailaEditTheme.Apply(editPage);
@@ -723,17 +726,27 @@ public partial class MainWindow
         viewSettings?.ApplyThemeStyle();
     }
 
-    private static void SetNavButton(Button btn, bool isActive, Brush accentBrush, Brush inactiveBrush)
+    private static void SetNavButton(Button btn, bool isActive, Brush pillBrush, Brush accentBrush, Brush activeFg, Brush inactiveBrush, bool whiteLook)
     {
         if (isActive)
         {
-            btn.Background = accentBrush;
+            btn.Background = pillBrush;
             btn.Foreground = Brushes.White;
+            btn.BorderBrush = accentBrush;
+            if (SailaTemplate.Part<TextBlock>(btn, "lblNav") is { } lbl)
+            {
+                lbl.Foreground = whiteLook ? accentBrush : Brushes.White;
+            }
         }
         else
         {
             btn.Background = Brushes.Transparent;
             btn.Foreground = inactiveBrush;
+            btn.BorderBrush = Brushes.Transparent;
+            if (SailaTemplate.Part<TextBlock>(btn, "lblNav") is { } lbl)
+            {
+                lbl.Foreground = inactiveBrush;
+            }
         }
     }
 

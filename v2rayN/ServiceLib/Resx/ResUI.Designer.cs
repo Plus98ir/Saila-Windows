@@ -6080,5 +6080,25 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("saila_rule_any", resourceCulture) ?? "Any";
             }
         }
+        public static string saila_secure {
+            get {
+                return ResourceManager.GetString("saila_secure", resourceCulture) ?? "Secure";
+            }
+        }
+        public static string saila_disconnected {
+            get {
+                return ResourceManager.GetString("saila_disconnected", resourceCulture) ?? "Disconnected";
+            }
+        }
+        public static string saila_live_traffic {
+            get {
+                return ResourceManager.GetString("saila_live_traffic", resourceCulture) ?? "Live Traffic";
+            }
+        }
+        public static string saila_tap_to_connect {
+            get {
+                return ResourceManager.GetString("saila_tap_to_connect", resourceCulture) ?? "Tap to connect";
+            }
+        }
     }
 }

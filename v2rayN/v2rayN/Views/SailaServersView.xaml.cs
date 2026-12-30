@@ -1316,21 +1316,25 @@ public class ServerDisplayItem : ReactiveObject
 
             case "Glass":
                 TextPrimaryBrush = Brushes.White;
-                TextSecondaryBrush = new SolidColorBrush(Color.FromRgb(0xCB, 0xD5, 0xE1));
-                AvatarBgBrush = new SolidColorBrush(Color.FromArgb(37, 255, 255, 255));
-                AvatarBorderBrush = new SolidColorBrush(Color.FromArgb(53, 255, 255, 255));
-                CardBgBrush = new SolidColorBrush(Color.FromArgb(32, 255, 255, 255));
-                CardBorderBrush = IsActive ? accentBrush : new SolidColorBrush(Color.FromArgb(64, 255, 255, 255));
+                TextSecondaryBrush = new SolidColorBrush(Color.FromRgb(0x9C, 0xA3, 0xAF));
+                AvatarBgBrush = new SolidColorBrush(Color.FromArgb(0x1E, 0xFF, 0xFF, 0xFF));
+                AvatarBorderBrush = new SolidColorBrush(Color.FromArgb(0x2C, 0xFF, 0xFF, 0xFF));
+                CardBgBrush = IsActive && accentBrush is SolidColorBrush gsb
+                    ? new SolidColorBrush(Color.FromArgb(0x22, gsb.Color.R, gsb.Color.G, gsb.Color.B))
+                    : new SolidColorBrush(Color.FromArgb(0xC4, 0x12, 0x12, 0x1A));
+                CardBorderBrush = IsActive ? accentBrush : new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF));
                 CardBorderThickness = new Thickness(IsActive ? 1.5 : 1);
                 break;
 
             case "Black":
                 TextPrimaryBrush = Brushes.White;
                 TextSecondaryBrush = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
-                AvatarBgBrush = new SolidColorBrush(Color.FromRgb(0x1F, 0x22, 0x2A));
-                AvatarBorderBrush = new SolidColorBrush(Color.FromRgb(0x2A, 0x2C, 0x33));
-                CardBgBrush = new SolidColorBrush(Color.FromRgb(0x14, 0x15, 0x19));
-                CardBorderBrush = IsActive ? accentBrush : new SolidColorBrush(Color.FromRgb(0x2A, 0x2C, 0x33));
+                AvatarBgBrush = new SolidColorBrush(Color.FromRgb(0x1A, 0x1C, 0x22));
+                AvatarBorderBrush = new SolidColorBrush(Color.FromRgb(0x28, 0x2B, 0x34));
+                CardBgBrush = IsActive && accentBrush is SolidColorBrush bsb
+                    ? new SolidColorBrush(Color.FromArgb(0x20, bsb.Color.R, bsb.Color.G, bsb.Color.B))
+                    : new SolidColorBrush(Color.FromRgb(0x10, 0x11, 0x15));
+                CardBorderBrush = IsActive ? accentBrush : new SolidColorBrush(Color.FromRgb(0x22, 0x24, 0x2C));
                 CardBorderThickness = new Thickness(IsActive ? 1.5 : 1);
                 break;
 
@@ -1338,15 +1342,27 @@ public class ServerDisplayItem : ReactiveObject
             default:
                 TextPrimaryBrush = Brushes.White;
                 TextSecondaryBrush = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
-                AvatarBgBrush = new SolidColorBrush(Color.FromArgb(37, 255, 255, 255));
-                AvatarBorderBrush = new SolidColorBrush(Color.FromArgb(53, 255, 255, 255));
-                var nexusGrad = new LinearGradientBrush(
-                    Color.FromArgb(192, 0x16, 0x20, 0x3E),
-                    Color.FromArgb(176, 0x0A, 0x10, 0x22),
-                    new Point(0, 0), new Point(0, 1));
-                nexusGrad.Freeze();
-                CardBgBrush = nexusGrad;
-                CardBorderBrush = IsActive ? accentBrush : new SolidColorBrush(Color.FromArgb(53, 0x82, 0xA0, 0xFF));
+                AvatarBgBrush = new SolidColorBrush(Color.FromArgb(0x1E, 0xFF, 0xFF, 0xFF));
+                AvatarBorderBrush = new SolidColorBrush(Color.FromArgb(0x2C, 0xFF, 0xFF, 0xFF));
+                if (IsActive && accentBrush is SolidColorBrush nsb)
+                {
+                    var activeGrad = new LinearGradientBrush(
+                        Color.FromArgb(0x2B, nsb.Color.R, nsb.Color.G, nsb.Color.B),
+                        Color.FromArgb(0xCC, 0x12, 0x12, 0x1A),
+                        new Point(0, 0), new Point(1, 1));
+                    activeGrad.Freeze();
+                    CardBgBrush = activeGrad;
+                }
+                else
+                {
+                    var nexusGrad = new LinearGradientBrush(
+                        Color.FromArgb(0xD6, 0x14, 0x15, 0x21),
+                        Color.FromArgb(0xD6, 0x0C, 0x0D, 0x16),
+                        new Point(0, 0), new Point(0, 1));
+                    nexusGrad.Freeze();
+                    CardBgBrush = nexusGrad;
+                }
+                CardBorderBrush = IsActive ? accentBrush : new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF));
                 CardBorderThickness = new Thickness(IsActive ? 1.5 : 1);
                 break;
         }

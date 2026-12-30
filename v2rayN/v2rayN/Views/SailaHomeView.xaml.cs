@@ -5,7 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
-using MaterialDesignColors.ColorManipulation;
+using MaterialDesignThemes.Wpf;
 using ReactiveUI;
 using ServiceLib.Common;
 using ServiceLib.Enums;
@@ -26,8 +26,9 @@ public partial class SailaHomeView : UserControl
     private readonly DispatcherTimer _timer;
     private DateTime? _connectedSince;
     private long _sessionBytes;
-    // Remaining as the panel last reported it (Utils.HumanFy units, -1 = unlimited, null = no info).
+    // Remaining and total as the panel last reported them (Utils.HumanFy units = KB, -1 = unlimited, null = no info).
     private long? _subRemaining;
+    private long? _subTotal;
     private DateTime _usageSavedAt;
     private IDisposable? _statsSubscription;
     private IDisposable? _proxyChangeSubscription;
@@ -37,6 +38,11 @@ public partial class SailaHomeView : UserControl
     private string _pingIndexId = string.Empty;
     private DateTime _pingAt;
     private ProfileItem? _currentServer;
+    private int _lastDelay;
+
+    private static readonly Color GreenGood = Color.FromRgb(0x22, 0xC5, 0x5E);
+    private static readonly Color RedBad = Color.FromRgb(0xEF, 0x44, 0x44);
+    private static readonly Color SlateMuted = Color.FromRgb(0x94, 0xA3, 0xB8);
 
     public SailaHomeView()
     {
@@ -47,6 +53,9 @@ public partial class SailaHomeView : UserControl
             Interval = TimeSpan.FromSeconds(1)
         };
         _timer.Tick += Timer_Tick;
+
+        gridUsageBar.SizeChanged += (_, _) => UpdateUsageBarWidth();
+        gridOrbHost.SizeChanged += (_, _) => UpdateOrbSize();
 
         Loaded += SailaHomeView_Loaded;
         Unloaded += SailaHomeView_Unloaded;
@@ -101,31 +110,49 @@ public partial class SailaHomeView : UserControl
         }
     }
 
-    // Saila: the server card shows the current server's ping under its name, like the Android home.
     private void ShowPing(int delay)
     {
-        // Look 3: the ping tile shows the same value.
-        txtTilePing.Text = delay > 0 ? $"{delay} ms" : delay < 0 ? "✕" : "-";
-        txtTilePing.Foreground = delay > 0 ? new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E))
-            : delay < 0 ? new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44)) : lblTilePing.Foreground;
-        if (delay == 0)
+        _lastDelay = delay;
+        if (delay > 0)
         {
-            txtServerPing.Visibility = Visibility.Collapsed;
-            txtServerSubtitle.Visibility = Visibility.Visible;
-            return;
+            var text = $"{delay} ms";
+            txtTilePing.Text = text;
+            txtTilePing.Foreground = new SolidColorBrush(GreenGood);
+            iconMetricPing.Foreground = new SolidColorBrush(GreenGood);
+
+            txtServerPing.Text = text;
+            txtServerPing.Foreground = new SolidColorBrush(GreenGood);
+            borderServerPing.Background = new SolidColorBrush(Color.FromArgb(0x22, GreenGood.R, GreenGood.G, GreenGood.B));
+            borderServerPing.BorderBrush = new SolidColorBrush(Color.FromArgb(0x48, GreenGood.R, GreenGood.G, GreenGood.B));
+            borderServerPing.Visibility = Visibility.Visible;
         }
-        txtServerPing.Text = delay > 0 ? $"{delay} ms" : "✕";
-        txtServerPing.Foreground = new SolidColorBrush(delay > 0 ? Color.FromRgb(0x22, 0xC5, 0x5E) : Color.FromRgb(0xEF, 0x44, 0x44));
-        txtServerPing.Visibility = Visibility.Visible;
-        txtServerSubtitle.Visibility = Visibility.Collapsed;
+        else if (delay < 0)
+        {
+            txtTilePing.Text = "✕";
+            txtTilePing.Foreground = new SolidColorBrush(RedBad);
+            iconMetricPing.Foreground = new SolidColorBrush(RedBad);
+
+            txtServerPing.Text = "✕";
+            txtServerPing.Foreground = new SolidColorBrush(RedBad);
+            borderServerPing.Background = new SolidColorBrush(Color.FromArgb(0x22, RedBad.R, RedBad.G, RedBad.B));
+            borderServerPing.BorderBrush = new SolidColorBrush(Color.FromArgb(0x48, RedBad.R, RedBad.G, RedBad.B));
+            borderServerPing.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            txtTilePing.Text = "-";
+            txtTilePing.Foreground = lblTilePing.Foreground;
+            iconMetricPing.Foreground = lblTilePing.Foreground;
+            borderServerPing.Visibility = Visibility.Collapsed;
+        }
     }
 
-    // Saila: a click on the ping measures the current server again, as on Android.
     private void TxtServerPing_Click(object sender, MouseButtonEventArgs e)
     {
-        e.Handled = true; // the header row behind it opens the Servers page
+        e.Handled = true;
         if (_currentServer is { } server && !_pingRunning)
         {
+            txtTilePing.Text = "…";
             txtServerPing.Text = "…";
             _ = MeasurePingAsync(server, force: true);
         }
@@ -133,7 +160,6 @@ public partial class SailaHomeView : UserControl
 
     private async Task MeasurePingAsync(ProfileItem server, bool force = false)
     {
-        // Home refreshes on every page change; one automatic measurement per server every 30 s is enough.
         if (_pingRunning || (!force && server.IndexId == _pingIndexId && DateTime.UtcNow - _pingAt < TimeSpan.FromSeconds(30)))
         {
             return;
@@ -175,8 +201,8 @@ public partial class SailaHomeView : UserControl
     private void CheckConnectionState()
     {
         _isConnected = SailaConnection.IsConnected;
-
         orbControl.IsConnected = _isConnected;
+        trafficGraph.IsConnected = _isConnected;
 
         if (_isConnected)
         {
@@ -186,56 +212,42 @@ public partial class SailaHomeView : UserControl
             }
 
             txtConnectionStatus.Text = ResUI.saila_connected;
-            txtOrbStatus.Text = ResUI.saila_connected;
-            txtOrbStatus.Foreground = new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E));
-            iconShield.Foreground = new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E)); // Green
+            iconShield.Kind = PackIconKind.ShieldCheck;
+            iconShield.Foreground = new SolidColorBrush(GreenGood);
 
-            iconPower.Visibility = Visibility.Collapsed;
-            txtTimer.Visibility = Visibility.Visible;
+            dotStatusPill.Fill = new SolidColorBrush(GreenGood);
+            txtStatusPill.Text = ResUI.saila_secure;
+            txtStatusPill.Foreground = new SolidColorBrush(GreenGood);
+            borderStatusPill.Background = new SolidColorBrush(Color.FromArgb(0x20, GreenGood.R, GreenGood.G, GreenGood.B));
+            borderStatusPill.BorderBrush = new SolidColorBrush(Color.FromArgb(0x55, GreenGood.R, GreenGood.G, GreenGood.B));
 
-            UpdatePillButton(true);
+            dotLiveTraffic.Fill = new SolidColorBrush(GreenGood);
+
+            panelOrbDisconnected.Visibility = Visibility.Collapsed;
+            panelOrbConnected.Visibility = Visibility.Visible;
         }
         else
         {
             _connectedSince = null;
             txtConnectionStatus.Text = ResUI.saila_not_connected;
-            txtOrbStatus.Text = ResUI.saila_connect;
-            txtOrbStatus.Foreground = lblTilePing.Foreground;
-            iconShield.Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
+            iconShield.Kind = PackIconKind.ShieldOutline;
+            iconShield.Foreground = new SolidColorBrush(SlateMuted);
 
-            iconPower.Visibility = Visibility.Visible;
-            txtTimer.Visibility = Visibility.Collapsed;
+            bool whiteLook = (_config.UiItem.SailaLook ?? "Nexus") == "White";
+            var mutedBrush = new SolidColorBrush(whiteLook ? Color.FromRgb(0x64, 0x74, 0x8B) : SlateMuted);
+            dotStatusPill.Fill = mutedBrush;
+            txtStatusPill.Text = ResUI.saila_disconnected;
+            txtStatusPill.Foreground = mutedBrush;
+            borderStatusPill.Background = new SolidColorBrush(whiteLook ? Color.FromRgb(0xF1, 0xF5, 0xF9) : Color.FromArgb(0x16, 0xFF, 0xFF, 0xFF));
+            borderStatusPill.BorderBrush = new SolidColorBrush(whiteLook ? Color.FromRgb(0xE2, 0xE7, 0xF0) : Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF));
 
-            UpdatePillButton(false);
-        }
-    }
+            dotLiveTraffic.Fill = mutedBrush;
+            txtSpeedDownload.Text = "↓ 0 B/s";
+            txtSpeedUpload.Text = "↑ 0 B/s";
+            trafficGraph.Clear();
 
-    private void UpdatePillButton(bool isConnected)
-    {
-        var accentHex = _config.UiItem.SailaAccent ?? "#7AB0FF";
-        var accentColor = ParseColor(accentHex);
-        var deeperColor = Deeper(accentColor, 0.25f);
-
-        if (isConnected)
-        {
-            btnPillConnect.Background = new SolidColorBrush(Color.FromArgb(35, 255, 255, 255));
-            btnPillConnect.BorderBrush = new SolidColorBrush(Color.FromArgb(60, 255, 255, 255));
-            btnPillConnect.BorderThickness = new Thickness(1);
-            if (btnPillConnect.Template?.FindName("txtPillLabel", btnPillConnect) is TextBlock tb)
-            {
-                tb.Text = ResUI.saila_disconnect;
-            }
-        }
-        else
-        {
-            var grad = new LinearGradientBrush(accentColor, deeperColor, new Point(0, 0), new Point(1, 0));
-            grad.Freeze();
-            btnPillConnect.Background = grad;
-            btnPillConnect.BorderThickness = new Thickness(0);
-            if (btnPillConnect.Template?.FindName("txtPillLabel", btnPillConnect) is TextBlock tb)
-            {
-                tb.Text = ResUI.saila_connect;
-            }
+            panelOrbDisconnected.Visibility = Visibility.Visible;
+            panelOrbConnected.Visibility = Visibility.Collapsed;
         }
     }
 
@@ -269,13 +281,25 @@ public partial class SailaHomeView : UserControl
                 txtAvatar.Text = initials;
                 txtServerRemarks.Text = cleanRemarks;
 
+                // Protocol tag badge (e.g. "VLESS · Reality", "MASQUE", "XDRIVE")
+                var protoTag = FormatProtocolTag(_currentServer);
+                if (!string.IsNullOrEmpty(protoTag))
+                {
+                    txtProtocolTag.Text = protoTag;
+                    borderProtocolTag.Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    borderProtocolTag.Visibility = Visibility.Collapsed;
+                }
+
                 // Load flag image asynchronously
                 var server = _currentServer;
                 countryCode = await SailaFlagHelper.ResolveCountryAsync(countryCode, server.Address);
                 var flag = await SailaFlagHelper.GetFlagAsync(countryCode);
                 if (server != _currentServer)
                 {
-                    return; // another server was picked while this one was looked up
+                    return;
                 }
                 if (flag != null)
                 {
@@ -290,7 +314,7 @@ public partial class SailaHomeView : UserControl
                     txtAvatar.Visibility = Visibility.Visible;
                 }
 
-                // Subtitle
+                // Subtitle (subscription name or server address)
                 string subtitle = _currentServer.Address;
                 if (!_currentServer.Subid.IsNullOrEmpty())
                 {
@@ -310,7 +334,6 @@ public partial class SailaHomeView : UserControl
                 txtServerSubtitle.Text = subtitle;
                 var profileExs = await ProfileExManager.Instance.GetProfileExs();
                 var lastDelay = profileExs.FirstOrDefault(x => x.IndexId == server.IndexId)?.Delay ?? 0;
-                // Look 3: "n servers working" under the status, from the last test.
                 var healthy = profileExs.Count(x => x.Delay > 0);
                 txtStatusLabel.Text = string.Format(ResUI.saila_healthy_count, healthy);
                 panelHealthy.Visibility = healthy > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -320,6 +343,7 @@ public partial class SailaHomeView : UserControl
             else
             {
                 ShowPing(0);
+                borderProtocolTag.Visibility = Visibility.Collapsed;
                 imgFlag.Source = null;
                 imgFlag.Visibility = Visibility.Collapsed;
                 txtAvatar.Visibility = Visibility.Visible;
@@ -334,14 +358,47 @@ public partial class SailaHomeView : UserControl
         }
     }
 
+    private static string FormatProtocolTag(ProfileItem item)
+    {
+        if (item.ConfigType == EConfigType.Outbound)
+        {
+            try
+            {
+                var outbound = JsonUtils.ParseJson(File.ReadAllText(Utils.GetConfigPath(item.Address)));
+                if (outbound?["protocol"]?.ToString() == "masque") return "MASQUE";
+                if (outbound?["streamSettings"]?["network"]?.ToString() == "xdrive") return "XDRIVE";
+                return outbound?["protocol"]?.ToString()?.ToUpperInvariant() ?? "Custom";
+            }
+            catch
+            {
+                return "Custom";
+            }
+        }
+
+        string proto = item.ConfigType.ToString().ToUpperInvariant();
+        string sec = item.StreamSecurity;
+        if (!string.IsNullOrWhiteSpace(sec) && !sec.Equals("none", StringComparison.OrdinalIgnoreCase))
+        {
+            string niceSec = sec.Equals("reality", StringComparison.OrdinalIgnoreCase) ? "Reality"
+                : sec.Equals("tls", StringComparison.OrdinalIgnoreCase) ? "TLS"
+                : sec;
+            return $"{proto} · {niceSec}";
+        }
+        string net = item.Network;
+        if (!string.IsNullOrWhiteSpace(net) && !net.Equals("tcp", StringComparison.OrdinalIgnoreCase))
+        {
+            return $"{proto} · {net.ToUpperInvariant()}";
+        }
+        return proto;
+    }
+
     private void UpdateUsageStrip(SubItem? sub)
     {
         if (sub != null)
         {
-            var (remaining, days, hasInfo, usageKey) = GetSubscriptionUsage(sub);
+            var (remaining, totalKb, days, hasInfo, usageKey) = GetSubscriptionUsage(sub);
             if (hasInfo)
             {
-                // A new panel report (sub update) already includes what we counted so far: start again from 0.
                 if (_config.UiItem.SailaUsageKey != usageKey)
                 {
                     _config.UiItem.SailaUsageKey = usageKey;
@@ -349,8 +406,13 @@ public partial class SailaHomeView : UserControl
                     _ = ConfigHandler.SaveConfig(_config);
                 }
                 _subRemaining = remaining;
-                colRemaining.Width = new GridLength(1, GridUnitType.Star);
+                _subTotal = totalKb;
+                colDiv1.Width = GridLength.Auto;
+                colRemaining.Width = new GridLength(1.25, GridUnitType.Star);
+                colDiv2.Width = GridLength.Auto;
                 colDays.Width = new GridLength(1, GridUnitType.Star);
+                divMetric1.Visibility = Visibility.Visible;
+                divMetric2.Visibility = Visibility.Visible;
                 panelRemaining.Visibility = Visibility.Visible;
                 panelDays.Visibility = Visibility.Visible;
                 ShowRemaining();
@@ -360,25 +422,33 @@ public partial class SailaHomeView : UserControl
         }
 
         _subRemaining = null;
+        _subTotal = null;
+        colDiv1.Width = new GridLength(0);
         colRemaining.Width = new GridLength(0);
+        colDiv2.Width = new GridLength(0);
         colDays.Width = new GridLength(0);
+        divMetric1.Visibility = Visibility.Collapsed;
+        divMetric2.Visibility = Visibility.Collapsed;
         panelRemaining.Visibility = Visibility.Collapsed;
         panelDays.Visibility = Visibility.Collapsed;
+        gridUsageBar.Visibility = Visibility.Collapsed;
     }
 
     private void UpdateSpeedStatistics(ServerSpeedItem item)
     {
         if (item == null) return;
 
-        txtSpeedUpload.Text = Utils.HumanFy(item.ProxyUp) + "/s";
-        txtSpeedDownload.Text = Utils.HumanFy(item.ProxyDown) + "/s";
+        txtSpeedDownload.Text = "↓ " + Utils.HumanFy(item.ProxyDown) + "/s";
+        txtSpeedUpload.Text = "↑ " + Utils.HumanFy(item.ProxyUp) + "/s";
 
-        // Count all traffic through Xray, also apps using the local port while proxy and TUN are off.
         var used = Math.Max(0, item.ProxyUp + item.ProxyDown);
-        _sessionBytes += used;
-        txtSessionVal.Text = Utils.HumanFy(_sessionBytes);
+        if (_isConnected)
+        {
+            trafficGraph.AddSample(used);
+        }
 
-        // Remaining goes down live by the same amount; saved now and then so a restart doesn't undo it.
+        _sessionBytes += used;
+
         if (used > 0)
         {
             _config.UiItem.SailaUsedSinceSub += used;
@@ -397,9 +467,81 @@ public partial class SailaHomeView : UserControl
         {
             return;
         }
-        txtRemainingVal.Text = _subRemaining < 0
-            ? ResUI.saila_unlimited
-            : Utils.HumanFy(Math.Max(0, _subRemaining.Value - _config.UiItem.SailaUsedSinceSub));
+        if (_subRemaining < 0)
+        {
+            txtRemainingVal.Text = ResUI.saila_unlimited;
+            gridUsageBar.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        long left = Math.Max(0, _subRemaining.Value - _config.UiItem.SailaUsedSinceSub);
+        if (_subTotal is > 0)
+        {
+            txtRemainingVal.Text = $"{FormatShortTraffic(left)} / {FormatShortTraffic(_subTotal.Value)}";
+            gridUsageBar.Visibility = Visibility.Visible;
+            UpdateUsageBarWidth();
+        }
+        else
+        {
+            txtRemainingVal.Text = Utils.HumanFy(left);
+            gridUsageBar.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void UpdateOrbSize()
+    {
+        double avail = Math.Min(gridOrbHost.ActualWidth, gridOrbHost.ActualHeight);
+        if (avail <= 40) return;
+        double haloSize = Math.Floor(Math.Clamp(avail, 180, 320));
+        orbControl.Width = haloSize;
+        orbControl.Height = haloSize;
+        // Keep the orb sphere crisp at 172px natively; only shrink on very short windows (<230px)
+        double inner = avail < 230 ? Math.Floor(Math.Clamp(avail * 0.72, 136, 172)) : 172;
+        double outer = inner + 24;
+        btnMainConnect.Width = inner;
+        btnMainConnect.Height = inner;
+        borderOrbOuterRing.Width = outer;
+        borderOrbOuterRing.Height = outer;
+        borderOrbOuterRing.CornerRadius = new CornerRadius(outer / 2.0);
+        if (SailaTemplate.Part<Border>(btnMainConnect, "borderInnerBtn") is { } innerBorder)
+        {
+            innerBorder.CornerRadius = new CornerRadius(inner / 2.0);
+        }
+    }
+
+    private void UpdateUsageBarWidth()
+    {
+        if (_subRemaining is not >= 0 || _subTotal is not > 0 || gridUsageBar.ActualWidth <= 0)
+        {
+            return;
+        }
+        long left = Math.Max(0, _subRemaining.Value - _config.UiItem.SailaUsedSinceSub);
+        double ratio = Math.Clamp((double)left / _subTotal.Value, 0.0, 1.0);
+        barUsageFill.Width = Math.Max(ratio > 0 ? 4 : 0, gridUsageBar.ActualWidth * ratio);
+        if (ratio < 0.10)
+        {
+            barUsageFill.Background = new SolidColorBrush(RedBad);
+        }
+        else
+        {
+            Color accentColor = ParseColor(_config.UiItem.SailaAccent ?? "#EF4444");
+            barUsageFill.Background = new SolidColorBrush(accentColor);
+        }
+    }
+
+    private static string FormatShortTraffic(long kb)
+    {
+        if (kb >= 1024L * 1024L)
+        {
+            double gb = kb / (1024.0 * 1024.0);
+            return gb >= 100 ? $"{gb:0} GB" : $"{gb:0.#} GB";
+        }
+        if (kb >= 1024L)
+        {
+            double mb = kb / 1024.0;
+            return $"{mb:0.#} MB";
+        }
+        return $"{kb} KB";
     }
 
     private async void BtnToggleConnect_Click(object sender, RoutedEventArgs e)
@@ -408,12 +550,10 @@ public partial class SailaHomeView : UserControl
         {
             if (_currentServer == null)
             {
-                // Rule 5: If no server: the Connect button goes to the Add page instead of doing nothing
                 (Application.Current.MainWindow as MainWindow)?.NavigateTo(SailaPage.Add);
                 return;
             }
 
-            // Saila: connect / disconnect in the saved mode (proxy or TUN); the mode itself stays.
             if (_isConnected)
             {
                 await SailaConnection.DisconnectAsync();
@@ -432,133 +572,174 @@ public partial class SailaHomeView : UserControl
 
     private void RowServerHeader_Click(object sender, MouseButtonEventArgs e)
     {
-        // Rule 5: Server card click -> Servers page
         (Application.Current.MainWindow as MainWindow)?.NavigateTo(SailaPage.Servers);
-    }
-
-    private void BtnAddServer_Click(object sender, RoutedEventArgs e)
-    {
-        // Rule 5: "+ Add" -> Add page
-        (Application.Current.MainWindow as MainWindow)?.NavigateTo(SailaPage.Add);
     }
 
     public void ApplyThemeStyle()
     {
         string look = _config.UiItem.SailaLook ?? "Nexus";
-        string accentHex = _config.UiItem.SailaAccent ?? "#7AB0FF";
+        string accentHex = _config.UiItem.SailaAccent ?? "#EF4444";
         Color accentColor = ParseColor(accentHex);
-        Color deeperAccent = Deeper(accentColor, 0.25f);
+        Color deeperAccent = Deeper(accentColor, 0.45f);
+        Color darkestAccent = Deeper(accentColor, 0.78f);
+        Color lighterAccent = Lighter(accentColor, 0.22f);
+
+        bool whiteLook = look == "White";
 
         orbControl.AccentColor = accentColor;
+        orbControl.IsLightTheme = whiteLook;
         orbControl.InvalidateVisual();
 
-        // Accent brushes
+        trafficGraph.AccentColor = accentColor;
+        trafficGraph.IsLightTheme = whiteLook;
+        trafficGraph.InvalidateVisual();
+
         var accentBrush = new SolidColorBrush(accentColor);
         accentBrush.Freeze();
-        var deeperBrush = new SolidColorBrush(deeperAccent);
-        deeperBrush.Freeze();
-        var accentGrad = new LinearGradientBrush(accentColor, deeperAccent, new Point(0, 0), new Point(1, 1));
-        accentGrad.Freeze();
 
-        // + Add button background
-        btnAddServer.Tag = accentGrad;
+        // Outer neon ring + glow
+        borderOrbOuterRing.BorderBrush = new SolidColorBrush(Color.FromArgb(0x99, accentColor.R, accentColor.G, accentColor.B));
+        borderOrbOuterRing.Background = new SolidColorBrush(whiteLook
+            ? Color.FromArgb(0x16, accentColor.R, accentColor.G, accentColor.B)
+            : Color.FromArgb(0x40, 0x00, 0x00, 0x00));
+        glowOrbOuter.Color = accentColor;
+        glowOrbOuter.Opacity = whiteLook ? 0.45 : 0.85;
 
-        // Big Connect Button gradient
-        btnMainConnect.Background = accentGrad;
+        // Inner glowing sphere: deep radial accent gradient + bright accent ring border
+        var orbSphereBrush = new RadialGradientBrush
+        {
+            Center = new Point(0.5, 0.32),
+            GradientOrigin = new Point(0.5, 0.28),
+            RadiusX = 0.75,
+            RadiusY = 0.75
+        };
+        orbSphereBrush.GradientStops.Add(new GradientStop(Color.FromArgb(0xE8, accentColor.R, accentColor.G, accentColor.B), 0.0));
+        orbSphereBrush.GradientStops.Add(new GradientStop(Color.FromArgb(0xEC, deeperAccent.R, deeperAccent.G, deeperAccent.B), 0.62));
+        orbSphereBrush.GradientStops.Add(new GradientStop(Color.FromArgb(0xF5, darkestAccent.R, darkestAccent.G, darkestAccent.B), 1.0));
+        orbSphereBrush.Freeze();
 
-        // Speed card icons
-        iconUpload.Foreground = accentBrush;
-        iconDownload.Foreground = accentBrush;
+        btnMainConnect.Background = orbSphereBrush;
+        btnMainConnect.BorderBrush = new SolidColorBrush(Color.FromArgb(0xE5, lighterAccent.R, lighterAccent.G, lighterAccent.B));
 
-        // Info strip numbers
-        txtSessionVal.Foreground = accentBrush;
-        txtRemainingVal.Foreground = accentBrush;
+        // Inner orb pills
+        var orbPillBg = new SolidColorBrush(Color.FromArgb(0x55, darkestAccent.R, darkestAccent.G, darkestAccent.B));
+        var orbPillBorder = new SolidColorBrush(Color.FromArgb(0x66, lighterAccent.R, lighterAccent.G, lighterAccent.B));
+        orbPillBg.Freeze();
+        orbPillBorder.Freeze();
+        pillOrbDisconnect.Background = orbPillBg;
+        pillOrbDisconnect.BorderBrush = orbPillBorder;
+        pillOrbConnect.Background = orbPillBg;
+        pillOrbConnect.BorderBrush = orbPillBorder;
+
+        // Accent-tinted metric highlights
         txtDaysVal.Foreground = accentBrush;
+        iconTrafficPulse.Foreground = accentBrush;
+        txtSpeedUpload.Foreground = accentBrush;
+        barUsageFill.Background = accentBrush;
+        UpdateUsageBarWidth();
 
-        // Apply Look card styling
+        // Card surfaces per Look
         Brush cardBg;
         Brush cardBorder;
         Brush textPrimary;
         Brush textSecondary;
+        Brush dividerBrush;
+        Brush subtlePillBg;
+        Brush subtlePillBorder;
 
         switch (look)
         {
             case "Glass":
-                cardBg = new SolidColorBrush(Color.FromArgb(32, 255, 255, 255));
-                cardBorder = new SolidColorBrush(Color.FromArgb(64, 255, 255, 255));
+                cardBg = new SolidColorBrush(Color.FromArgb(0xC4, 0x12, 0x12, 0x1A));
+                cardBorder = new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF));
                 textPrimary = Brushes.White;
-                textSecondary = new SolidColorBrush(Color.FromRgb(0xCB, 0xD5, 0xE1));
+                textSecondary = new SolidColorBrush(Color.FromRgb(0x9C, 0xA3, 0xAF));
+                dividerBrush = new SolidColorBrush(Color.FromArgb(0x18, 0xFF, 0xFF, 0xFF));
+                subtlePillBg = new SolidColorBrush(Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF));
+                subtlePillBorder = new SolidColorBrush(Color.FromArgb(0x26, 0xFF, 0xFF, 0xFF));
                 break;
 
             case "Black":
-                cardBg = new SolidColorBrush(Color.FromRgb(0x14, 0x15, 0x19));
-                cardBorder = new SolidColorBrush(Color.FromRgb(0x2A, 0x2C, 0x33));
+                cardBg = new SolidColorBrush(Color.FromRgb(0x10, 0x11, 0x15));
+                cardBorder = new SolidColorBrush(Color.FromRgb(0x22, 0x24, 0x2C));
                 textPrimary = Brushes.White;
                 textSecondary = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
+                dividerBrush = new SolidColorBrush(Color.FromRgb(0x20, 0x22, 0x2A));
+                subtlePillBg = new SolidColorBrush(Color.FromRgb(0x1A, 0x1C, 0x22));
+                subtlePillBorder = new SolidColorBrush(Color.FromRgb(0x2C, 0x2F, 0x38));
                 break;
 
             case "White":
-                cardBg = Brushes.White;
+                cardBg = new SolidColorBrush(Color.FromArgb(0xF0, 0xFF, 0xFF, 0xFF));
                 cardBorder = new SolidColorBrush(Color.FromRgb(0xE2, 0xE7, 0xF0));
                 textPrimary = new SolidColorBrush(Color.FromRgb(0x0F, 0x17, 0x2A));
-                textSecondary = new SolidColorBrush(Color.FromRgb(0x47, 0x55, 0x69));
+                textSecondary = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B));
+                dividerBrush = new SolidColorBrush(Color.FromRgb(0xE2, 0xE7, 0xF0));
+                subtlePillBg = new SolidColorBrush(Color.FromRgb(0xF1, 0xF5, 0xF9));
+                subtlePillBorder = new SolidColorBrush(Color.FromRgb(0xE2, 0xE7, 0xF0));
                 break;
 
             case "Nexus":
             default:
                 var nexusGrad = new LinearGradientBrush(
-                    Color.FromArgb(192, 0x16, 0x20, 0x3E),
-                    Color.FromArgb(176, 0x0A, 0x10, 0x22),
+                    Color.FromArgb(0xD6, 0x14, 0x15, 0x21),
+                    Color.FromArgb(0xD6, 0x0C, 0x0D, 0x16),
                     new Point(0, 0), new Point(0, 1));
                 nexusGrad.Freeze();
                 cardBg = nexusGrad;
-                cardBorder = new SolidColorBrush(Color.FromArgb(53, 0x82, 0xA0, 0xFF));
+                cardBorder = new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF));
                 textPrimary = Brushes.White;
                 textSecondary = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
+                dividerBrush = new SolidColorBrush(Color.FromArgb(0x18, 0xFF, 0xFF, 0xFF));
+                subtlePillBg = new SolidColorBrush(Color.FromArgb(0x18, 0xFF, 0xFF, 0xFF));
+                subtlePillBorder = new SolidColorBrush(Color.FromArgb(0x24, 0xFF, 0xFF, 0xFF));
                 break;
         }
 
         cardBg.Freeze();
         cardBorder.Freeze();
+        dividerBrush.Freeze();
+        subtlePillBg.Freeze();
+        subtlePillBorder.Freeze();
 
+        cardMetrics.Background = cardBg;
+        cardMetrics.BorderBrush = cardBorder;
+        cardLiveTraffic.Background = cardBg;
+        cardLiveTraffic.BorderBrush = cardBorder;
         cardServer.Background = cardBg;
         cardServer.BorderBrush = cardBorder;
 
-        cardUpload.Background = cardBg;
-        cardUpload.BorderBrush = cardBorder;
+        divMetric1.Background = dividerBrush;
+        divMetric2.Background = dividerBrush;
+        barUsageTrack.Background = whiteLook
+            ? new SolidColorBrush(Color.FromRgb(0xE2, 0xE7, 0xF0))
+            : new SolidColorBrush(Color.FromArgb(0x24, 0xFF, 0xFF, 0xFF));
 
-        cardDownload.Background = cardBg;
-        cardDownload.BorderBrush = cardBorder;
-
-        cardInfoStrip.Background = cardBg;
-        cardInfoStrip.BorderBrush = cardBorder;
-
-        foreach (var tile in new[] { tilePing, panelRemaining, panelDays })
-        {
-            tile.Background = cardBg;
-            tile.BorderBrush = cardBorder;
-        }
-        lblTilePing.Foreground = textSecondary;
-        lblRemaining.Foreground = textSecondary;
-        lblDays.Foreground = textSecondary;
-        if (!_isConnected)
-        {
-            txtOrbStatus.Foreground = textSecondary;
-        }
-
-        txtServerRemarks.Foreground = textPrimary;
-        // The avatar's initials were fixed white, invisible on the White look.
-        txtAvatar.Foreground = textPrimary;
-        borderAvatar.Background = new SolidColorBrush(look == "White" ? Color.FromRgb(0xF1, 0xF5, 0xF9) : Color.FromArgb(0x25, 0xFF, 0xFF, 0xFF));
-        borderAvatar.BorderBrush = new SolidColorBrush(look == "White" ? Color.FromRgb(0xE2, 0xE7, 0xF0) : Color.FromArgb(0x35, 0xFF, 0xFF, 0xFF));
-        txtSpeedUpload.Foreground = textPrimary;
-        txtSpeedDownload.Foreground = textPrimary;
+        borderShield.Background = subtlePillBg;
+        borderShield.BorderBrush = subtlePillBorder;
+        borderProtocolTag.Background = subtlePillBg;
+        borderProtocolTag.BorderBrush = subtlePillBorder;
+        txtProtocolTag.Foreground = textSecondary;
 
         txtConnectionStatus.Foreground = textPrimary;
         txtStatusLabel.Foreground = textSecondary;
-        txtServerSubtitle.Foreground = textSecondary;
+        lblTilePing.Foreground = textSecondary;
+        lblRemaining.Foreground = textSecondary;
+        lblDays.Foreground = textSecondary;
+        txtRemainingVal.Foreground = textPrimary;
+        iconMetricData.Foreground = whiteLook ? textPrimary : new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0));
+        iconMetricDays.Foreground = whiteLook ? textPrimary : new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0));
 
-        UpdatePillButton(_isConnected);
+        txtLiveTrafficTitle.Foreground = textPrimary;
+        txtServerRemarks.Foreground = textPrimary;
+        txtServerSubtitle.Foreground = textSecondary;
+        iconServerChevron.Foreground = textSecondary;
+        txtAvatar.Foreground = textPrimary;
+        borderAvatar.Background = subtlePillBg;
+        borderAvatar.BorderBrush = subtlePillBorder;
+
+        ShowPing(_lastDelay);
+        CheckConnectionState();
     }
 
     public static Color ParseColor(string hex)
@@ -580,7 +761,7 @@ public partial class SailaHomeView : UserControl
         catch
         {
         }
-        return Color.FromRgb(0x7A, 0xB0, 0xFF);
+        return Color.FromRgb(0xEF, 0x44, 0x44);
     }
 
     public static Color Deeper(Color c, float factor)
@@ -591,6 +772,14 @@ public partial class SailaHomeView : UserControl
         return Color.FromRgb(r, g, b);
     }
 
+    public static Color Lighter(Color c, float factor)
+    {
+        byte r = (byte)Math.Min(255, c.R + (255 - c.R) * factor);
+        byte g = (byte)Math.Min(255, c.G + (255 - c.G) * factor);
+        byte b = (byte)Math.Min(255, c.B + (255 - c.B) * factor);
+        return Color.FromRgb(r, g, b);
+    }
+
     public static (string avatarText, bool isFlag, string cleanRemarks) ParseServerAvatar(string remarks)
     {
         if (string.IsNullOrWhiteSpace(remarks))
@@ -598,7 +787,6 @@ public partial class SailaHomeView : UserControl
             return ("SL", false, ResUI.saila_no_server);
         }
 
-        // Check for country flag emoji: pair of regional indicator symbols
         var match = Regex.Match(remarks, @"\uD83C[\uDDE6-\uDDFF]\uD83C[\uDDE6-\uDDFF]");
         if (match.Success)
         {
@@ -624,13 +812,13 @@ public partial class SailaHomeView : UserControl
         return (initials, false, remarks);
     }
 
-    /// <returns>remaining in Utils.HumanFy units (-1 = unlimited); usageKey changes with every new panel report.</returns>
-    public static (long remaining, string daysLeft, bool hasInfo, string usageKey) GetSubscriptionUsage(SubItem? sub)
+    /// <returns>remaining and total in Utils.HumanFy units (KB, -1 = unlimited); usageKey changes with every new panel report.</returns>
+    public static (long remaining, long total, string daysLeft, bool hasInfo, string usageKey) GetSubscriptionUsage(SubItem? sub)
     {
-        if (sub == null) return (0, string.Empty, false, string.Empty);
+        if (sub == null) return (0, -1, string.Empty, false, string.Empty);
 
         string raw = $"{sub.Memo} {sub.RequestHeaders}";
-        if (string.IsNullOrWhiteSpace(raw)) return (0, string.Empty, false, string.Empty);
+        if (string.IsNullOrWhiteSpace(raw)) return (0, -1, string.Empty, false, string.Empty);
 
         long upload = 0, download = 0, total = 0, expire = 0;
         foreach (var part in raw.Split(new[] { ';', ' ', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
@@ -649,9 +837,9 @@ public partial class SailaHomeView : UserControl
             }
         }
 
-        if (total <= 0 && expire <= 0) return (0, string.Empty, false, string.Empty);
+        if (total <= 0 && expire <= 0) return (0, -1, string.Empty, false, string.Empty);
 
-        // subscription-userinfo is in bytes but Utils.HumanFy takes KB (as Xray's stats are); 45 GB showed as 45 TB.
+        long totalKb = total > 0 ? total / 1024 : -1;
         long remaining = total > 0 ? Math.Max(0, total - (upload + download)) / 1024 : -1;
         string days = ResUI.saila_unlimited;
         if (expire > 0)
@@ -663,17 +851,17 @@ public partial class SailaHomeView : UserControl
             else
                 days = Math.Ceiling(diff.TotalDays).ToString("0");
         }
-        return (remaining, days, true, $"{sub.Id}|{upload}|{download}|{total}");
+        return (remaining, totalKb, days, true, $"{sub.Id}|{upload}|{download}|{total}");
     }
 }
 
 /// <summary>
-/// Dynamic backdrop rendering for Nexus, Glass, Black, White.
+/// Dynamic backdrop rendering with accent-tinted flowing silk wave ribbons for Glass, Nexus, Black, White.
 /// </summary>
 public class SailaBackdropControl : FrameworkElement
 {
     public string Look { get; set; } = "Nexus";
-    public Color AccentColor { get; set; } = Color.FromRgb(0x7A, 0xB0, 0xFF);
+    public Color AccentColor { get; set; } = Color.FromRgb(0xEF, 0x44, 0x44);
 
     protected override void OnRender(DrawingContext dc)
     {
@@ -683,35 +871,43 @@ public class SailaBackdropControl : FrameworkElement
         if (w <= 0 || h <= 0) return;
 
         double maxDim = Math.Max(w, h);
+        Color deep = Deeper(AccentColor, 0.45f);
+        Color bright = Lighter(AccentColor, 0.15f);
 
         switch (Look)
         {
             case "Glass":
-                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x08, 0x0B, 0x16)), null, new Rect(0, 0, w, h));
-                DrawRadialGlow(dc, AccentColor, 110, new Point(0, 0), maxDim * 0.72, w, h);
-                DrawRadialGlow(dc, Deeper(AccentColor, 0.35f), 90, new Point(w * 1.05, h * 0.40), maxDim * 0.62, w, h);
-                DrawRadialGlow(dc, Lighter(AccentColor, 0.25f), 50, new Point(w * 0.15, h * 0.72), maxDim * 0.45, w, h);
-                DrawRadialGlow(dc, Deeper(AccentColor, 0.20f), 70, new Point(w * 0.95, h * 1.02), maxDim * 0.62, w, h);
+                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x07, 0x07, 0x0A)), null, new Rect(0, 0, w, h));
+                DrawSilkWaves(dc, w, h, AccentColor, deep, bright, 1.0);
+                DrawRadialGlow(dc, AccentColor, 72, new Point(w * 0.04, h * 0.06), maxDim * 0.48);
+                DrawRadialGlow(dc, deep, 68, new Point(w * 0.96, h * 0.36), maxDim * 0.46);
+                DrawRadialGlow(dc, deep, 58, new Point(w * 0.06, h * 0.92), maxDim * 0.44);
+                DrawRadialGlow(dc, AccentColor, 62, new Point(w * 0.96, h * 0.94), maxDim * 0.44);
                 break;
 
             case "Black":
-                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0, 0, 0)), null, new Rect(0, 0, w, h));
-                DrawRadialGlow(dc, AccentColor, 30, new Point(w * 0.5, 0), maxDim * 0.6, w, h);
+                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x00, 0x00, 0x00)), null, new Rect(0, 0, w, h));
+                DrawSilkWaves(dc, w, h, AccentColor, deep, bright, 0.32);
+                DrawRadialGlow(dc, AccentColor, 26, new Point(w * 0.5, h * 0.25), maxDim * 0.48);
                 break;
 
             case "White":
                 dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0xF5, 0xF7, 0xFB)), null, new Rect(0, 0, w, h));
-                DrawRadialGlow(dc, AccentColor, 25, new Point(w * 0.5, 0), maxDim * 0.6, w, h);
+                DrawSilkWaves(dc, w, h, AccentColor, deep, bright, 0.24);
+                DrawRadialGlow(dc, AccentColor, 24, new Point(w * 0.08, h * 0.08), maxDim * 0.52);
+                DrawRadialGlow(dc, AccentColor, 20, new Point(w * 0.92, h * 0.92), maxDim * 0.52);
                 break;
 
             case "Nexus":
             default:
-                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x06, 0x0A, 0x17)), null, new Rect(0, 0, w, h));
-                DrawRadialGlow(dc, AccentColor, 90, new Point(w * 0.9, h * 0.05), maxDim * 0.75, w, h);
-                DrawRadialGlow(dc, Color.FromRgb(0x7C, 0x3A, 0xED), 70, new Point(w * 0.1, h * 0.95), maxDim * 0.65, w, h);
+                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x07, 0x07, 0x0C)), null, new Rect(0, 0, w, h));
+                DrawSilkWaves(dc, w, h, AccentColor, deep, bright, 0.88);
+                DrawRadialGlow(dc, AccentColor, 64, new Point(w * 0.05, h * 0.06), maxDim * 0.46);
+                DrawRadialGlow(dc, deep, 60, new Point(w * 0.95, h * 0.35), maxDim * 0.45);
+                DrawRadialGlow(dc, deep, 52, new Point(w * 0.94, h * 0.94), maxDim * 0.42);
 
-                // 32px grid
-                var pen = new Pen(new SolidColorBrush(Color.FromArgb(14, 0x78, 0x96, 0xFF)), 1.0);
+                // Subtle 32px Nexus grid blended gently beneath the cards
+                var pen = new Pen(new SolidColorBrush(Color.FromArgb(9, 0xFF, 0xFF, 0xFF)), 1.0);
                 pen.Freeze();
                 for (double x = 0; x < w; x += 32.0)
                 {
@@ -725,7 +921,113 @@ public class SailaBackdropControl : FrameworkElement
         }
     }
 
-    private static void DrawRadialGlow(DrawingContext dc, Color color, byte alpha, Point center, double radius, double w, double h)
+    /// <summary>
+    /// Draws layered, smoothly feathered translucent silk-wave ribbons along the window edges in the user's accent hue.
+    /// </summary>
+    private static void DrawSilkWaves(DrawingContext dc, double w, double h, Color accent, Color deep, Color bright, double intensity)
+    {
+        byte A(double v) => (byte)Math.Clamp(v * intensity, 0, 255);
+
+        // Top-left sweeping wave (feathered smoothly to transparent at inner edge)
+        var topLeft = new PathGeometry();
+        var f1 = new PathFigure { StartPoint = new Point(-20, -20), IsClosed = true };
+        f1.Segments.Add(new LineSegment(new Point(w * 0.48, -20), false));
+        f1.Segments.Add(new BezierSegment(
+            new Point(w * 0.28, h * 0.12),
+            new Point(w * 0.16, h * 0.22),
+            new Point(-20, h * 0.28), false));
+        topLeft.Figures.Add(f1);
+        topLeft.Freeze();
+        var b1 = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0.85, 0.85) };
+        b1.GradientStops.Add(new GradientStop(Color.FromArgb(A(110), accent.R, accent.G, accent.B), 0.0));
+        b1.GradientStops.Add(new GradientStop(Color.FromArgb(A(45), deep.R, deep.G, deep.B), 0.55));
+        b1.GradientStops.Add(new GradientStop(Color.FromArgb(0, deep.R, deep.G, deep.B), 1.0));
+        b1.Freeze();
+        dc.DrawGeometry(b1, null, topLeft);
+
+        // Right-side outer silk ribbon (soft feathered gradient, no hard vector border)
+        var rightRibbon = new PathGeometry();
+        var f2 = new PathFigure { StartPoint = new Point(w + 20, h * 0.08), IsClosed = true };
+        f2.Segments.Add(new BezierSegment(
+            new Point(w * 0.68, h * 0.20),
+            new Point(w * 0.74, h * 0.44),
+            new Point(w + 20, h * 0.60), false));
+        rightRibbon.Figures.Add(f2);
+        rightRibbon.Freeze();
+        var b2 = new LinearGradientBrush { StartPoint = new Point(1, 0.25), EndPoint = new Point(0.05, 0.65) };
+        b2.GradientStops.Add(new GradientStop(Color.FromArgb(A(115), accent.R, accent.G, accent.B), 0.0));
+        b2.GradientStops.Add(new GradientStop(Color.FromArgb(A(50), deep.R, deep.G, deep.B), 0.52));
+        b2.GradientStops.Add(new GradientStop(Color.FromArgb(0, deep.R, deep.G, deep.B), 1.0));
+        b2.Freeze();
+        dc.DrawGeometry(b2, null, rightRibbon);
+
+        // Right-side inner luminous highlight fold
+        var rightFold = new PathGeometry();
+        var f2b = new PathFigure { StartPoint = new Point(w + 20, h * 0.16), IsClosed = true };
+        f2b.Segments.Add(new BezierSegment(
+            new Point(w * 0.80, h * 0.27),
+            new Point(w * 0.84, h * 0.42),
+            new Point(w + 20, h * 0.52), false));
+        rightFold.Figures.Add(f2b);
+        rightFold.Freeze();
+        var b2b = new LinearGradientBrush { StartPoint = new Point(1, 0.2), EndPoint = new Point(0, 0.8) };
+        b2b.GradientStops.Add(new GradientStop(Color.FromArgb(A(80), bright.R, bright.G, bright.B), 0.0));
+        b2b.GradientStops.Add(new GradientStop(Color.FromArgb(0, accent.R, accent.G, accent.B), 1.0));
+        b2b.Freeze();
+        dc.DrawGeometry(b2b, null, rightFold);
+
+        // Mid-left soft silk swell
+        var leftSwell = new PathGeometry();
+        var f3 = new PathFigure { StartPoint = new Point(-20, h * 0.34), IsClosed = true };
+        f3.Segments.Add(new BezierSegment(
+            new Point(w * 0.22, h * 0.48),
+            new Point(w * 0.15, h * 0.66),
+            new Point(-20, h * 0.78), false));
+        leftSwell.Figures.Add(f3);
+        leftSwell.Freeze();
+        var b3 = new LinearGradientBrush { StartPoint = new Point(0, 0.45), EndPoint = new Point(0.95, 0.65) };
+        b3.GradientStops.Add(new GradientStop(Color.FromArgb(A(95), deep.R, deep.G, deep.B), 0.0));
+        b3.GradientStops.Add(new GradientStop(Color.FromArgb(A(35), accent.R, accent.G, accent.B), 0.5));
+        b3.GradientStops.Add(new GradientStop(Color.FromArgb(0, accent.R, accent.G, accent.B), 1.0));
+        b3.Freeze();
+        dc.DrawGeometry(b3, null, leftSwell);
+
+        // Bottom-left silk ribbon
+        var botLeft = new PathGeometry();
+        var f4 = new PathFigure { StartPoint = new Point(-20, h * 0.78), IsClosed = true };
+        f4.Segments.Add(new BezierSegment(
+            new Point(w * 0.18, h * 0.85),
+            new Point(w * 0.30, h * 0.93),
+            new Point(w * 0.44, h + 20), false));
+        f4.Segments.Add(new LineSegment(new Point(-20, h + 20), false));
+        botLeft.Figures.Add(f4);
+        botLeft.Freeze();
+        var b4 = new LinearGradientBrush { StartPoint = new Point(0, 1), EndPoint = new Point(0.85, 0.1) };
+        b4.GradientStops.Add(new GradientStop(Color.FromArgb(A(105), accent.R, accent.G, accent.B), 0.0));
+        b4.GradientStops.Add(new GradientStop(Color.FromArgb(A(38), deep.R, deep.G, deep.B), 0.55));
+        b4.GradientStops.Add(new GradientStop(Color.FromArgb(0, deep.R, deep.G, deep.B), 1.0));
+        b4.Freeze();
+        dc.DrawGeometry(b4, null, botLeft);
+
+        // Bottom-right silk ribbon
+        var botRight = new PathGeometry();
+        var f5 = new PathFigure { StartPoint = new Point(w + 20, h * 0.74), IsClosed = true };
+        f5.Segments.Add(new BezierSegment(
+            new Point(w * 0.80, h * 0.83),
+            new Point(w * 0.68, h * 0.92),
+            new Point(w * 0.58, h + 20), false));
+        f5.Segments.Add(new LineSegment(new Point(w + 20, h + 20), false));
+        botRight.Figures.Add(f5);
+        botRight.Freeze();
+        var b5 = new LinearGradientBrush { StartPoint = new Point(1, 1), EndPoint = new Point(0.1, 0.1) };
+        b5.GradientStops.Add(new GradientStop(Color.FromArgb(A(115), accent.R, accent.G, accent.B), 0.0));
+        b5.GradientStops.Add(new GradientStop(Color.FromArgb(A(45), deep.R, deep.G, deep.B), 0.55));
+        b5.GradientStops.Add(new GradientStop(Color.FromArgb(0, deep.R, deep.G, deep.B), 1.0));
+        b5.Freeze();
+        dc.DrawGeometry(b5, null, botRight);
+    }
+
+    private static void DrawRadialGlow(DrawingContext dc, Color color, byte alpha, Point center, double radius)
     {
         if (radius <= 0) return;
         var grad = new RadialGradientBrush(
@@ -739,7 +1041,7 @@ public class SailaBackdropControl : FrameworkElement
             MappingMode = BrushMappingMode.Absolute
         };
         grad.Freeze();
-        dc.DrawRectangle(grad, null, new Rect(0, 0, w, h));
+        dc.DrawRectangle(grad, null, new Rect(0, 0, Math.Max(1, center.X + radius), Math.Max(1, center.Y + radius)));
     }
 
     public static Color Deeper(Color c, float factor)
@@ -760,34 +1062,37 @@ public class SailaBackdropControl : FrameworkElement
 }
 
 /// <summary>
-/// Smooth dot ring particle orb animation around the connect button.
-/// Runs at <= 30 fps (33ms timer) with 0 memory allocation during ticks.
+/// Concentric radial dot-matrix halo with soft accent bloom around the glowing connect orb.
+/// Runs at ~30 fps with cached frozen brushes.
 /// </summary>
 public class SailaOrbControl : FrameworkElement
 {
     private readonly DispatcherTimer _timer;
     private double _phase;
     private SolidColorBrush[]? _cachedBrushes;
+    private RadialGradientBrush? _cachedGlow;
     private Color _lastAccentColor;
+    private bool _lastLightTheme;
 
     public bool IsConnected { get; set; }
-    public Color AccentColor { get; set; } = Color.FromRgb(0x7A, 0xB0, 0xFF);
+    public bool IsLightTheme { get; set; }
+    public Color AccentColor { get; set; } = Color.FromRgb(0xEF, 0x44, 0x44);
 
     public SailaOrbControl()
     {
         _timer = new DispatcherTimer
         {
-            Interval = TimeSpan.FromMilliseconds(33) // ~30 fps
+            Interval = TimeSpan.FromMilliseconds(33)
         };
-        _timer.Tick += (s, e) =>
+        _timer.Tick += (_, _) =>
         {
-            _phase += IsConnected ? 0.055 : 0.018;
+            _phase += IsConnected ? 0.048 : 0.016;
             InvalidateVisual();
         };
 
-        Loaded += (s, e) => _timer.Start();
-        Unloaded += (s, e) => _timer.Stop();
-        IsVisibleChanged += (s, e) =>
+        Loaded += (_, _) => _timer.Start();
+        Unloaded += (_, _) => _timer.Stop();
+        IsVisibleChanged += (_, _) =>
         {
             if (IsVisible) _timer.Start();
             else _timer.Stop();
@@ -806,43 +1111,198 @@ public class SailaOrbControl : FrameworkElement
         double cy = h / 2.0;
         double maxR = Math.Min(w, h) / 2.0;
 
-        int rings = 14;
-        int dots = 72;
+        int rings = 9;
+        int dots = 64;
 
-        if (_cachedBrushes == null || _lastAccentColor != AccentColor)
+        if (_cachedBrushes == null || _lastAccentColor != AccentColor || _lastLightTheme != IsLightTheme)
         {
             _lastAccentColor = AccentColor;
+            _lastLightTheme = IsLightTheme;
             _cachedBrushes = new SolidColorBrush[rings];
             for (int i = 0; i < rings; i++)
             {
                 double t = (double)i / (rings - 1.0);
-                byte a = (byte)Math.Max(20, Math.Min(240, (1.0 - t * 0.55) * 240));
+                double maxA = IsLightTheme ? 190 : 245;
+                byte a = (byte)Math.Clamp((1.0 - t * 0.80) * maxA, 18, 255);
                 var b = new SolidColorBrush(Color.FromArgb(a, AccentColor.R, AccentColor.G, AccentColor.B));
                 b.Freeze();
                 _cachedBrushes[i] = b;
             }
+
+            _cachedGlow = new RadialGradientBrush
+            {
+                Center = new Point(0.5, 0.5),
+                GradientOrigin = new Point(0.5, 0.5),
+                RadiusX = 0.5,
+                RadiusY = 0.5
+            };
+            _cachedGlow.GradientStops.Add(new GradientStop(Color.FromArgb((byte)(IsLightTheme ? 55 : 100), AccentColor.R, AccentColor.G, AccentColor.B), 0.35));
+            _cachedGlow.GradientStops.Add(new GradientStop(Color.FromArgb((byte)(IsLightTheme ? 18 : 38), AccentColor.R, AccentColor.G, AccentColor.B), 0.68));
+            _cachedGlow.GradientStops.Add(new GradientStop(Color.FromArgb(0, AccentColor.R, AccentColor.G, AccentColor.B), 1.0));
+            _cachedGlow.Freeze();
         }
 
+        // Ambient radial halo behind the dot matrix
+        dc.DrawEllipse(_cachedGlow, null, new Point(cx, cy), maxR, maxR);
+
+        // Crisp concentric radial dot matrix with subtle organic pulse
         for (int i = 0; i < rings; i++)
         {
             double t = (double)i / (rings - 1.0);
-            double baseR = maxR * (0.50 + 0.46 * t);
-            double dotRadius = 1.5 + 1.1 * (1.0 - t);
+            double baseR = maxR * (0.64 + 0.34 * t);
+            double dotRadius = 2.15 - 0.95 * t;
             Brush brush = _cachedBrushes[i];
+            double angleOffset = (i % 2 == 0 ? 0.0 : Math.PI / dots) + _phase * (0.12 - t * 0.04);
 
             for (int j = 0; j < dots; j++)
             {
-                double a = 2.0 * Math.PI * j / dots;
-                double wave = 1.0 +
-                    0.07 * Math.Sin(3.0 * a + _phase + i * 0.35) +
-                    0.04 * Math.Sin(5.0 * a - _phase * 1.4 + i * 0.2);
-                double r = baseR * wave;
+                double a = (2.0 * Math.PI * j / dots) + angleOffset;
+                double pulse = 1.0 + 0.018 * Math.Sin(4.0 * a + _phase * 1.4 - i * 0.45);
+                double r = baseR * pulse;
 
                 double x = cx + r * Math.Cos(a);
                 double y = cy + r * Math.Sin(a);
-
                 dc.DrawEllipse(brush, null, new Point(x, y), dotRadius, dotRadius);
             }
         }
+    }
+}
+
+/// <summary>
+/// Smooth live traffic sparkline waveform with glowing accent stroke and vertical area gradient.
+/// </summary>
+public class SailaTrafficGraph : FrameworkElement
+{
+    private const int Capacity = 28;
+    private readonly double[] _samples = new double[Capacity];
+    private int _count;
+
+    public Color AccentColor { get; set; } = Color.FromRgb(0xEF, 0x44, 0x44);
+    public bool IsConnected { get; set; }
+    public bool IsLightTheme { get; set; }
+
+    public void AddSample(double bytesPerSec)
+    {
+        if (_count < Capacity)
+        {
+            _samples[_count++] = Math.Max(0, bytesPerSec);
+        }
+        else
+        {
+            Array.Copy(_samples, 1, _samples, 0, Capacity - 1);
+            _samples[Capacity - 1] = Math.Max(0, bytesPerSec);
+        }
+        InvalidateVisual();
+    }
+
+    public void Clear()
+    {
+        Array.Clear(_samples, 0, Capacity);
+        _count = 0;
+        InvalidateVisual();
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        base.OnRender(dc);
+        double w = ActualWidth;
+        double h = ActualHeight;
+        if (w <= 8 || h <= 8) return;
+
+        double padTop = 6;
+        double padBottom = 4;
+        double usableH = Math.Max(4, h - padTop - padBottom);
+        double baseY = h - padBottom;
+
+        if (!IsConnected || _count < 2)
+        {
+            // Quiet flat baseline when disconnected or waiting for first traffic
+            var idlePen = new Pen(new SolidColorBrush(Color.FromArgb(IsLightTheme ? (byte)65 : (byte)55, AccentColor.R, AccentColor.G, AccentColor.B)), 1.5);
+            idlePen.Freeze();
+            dc.DrawLine(idlePen, new Point(0, baseY - 2), new Point(w, baseY - 2));
+            return;
+        }
+
+        double maxVal = 1024; // minimum 1 KB/s scale so tiny background packets stay gentle
+        for (int i = 0; i < _count; i++)
+        {
+            if (_samples[i] > maxVal) maxVal = _samples[i];
+        }
+
+        int n = Capacity;
+        var pts = new Point[n];
+        double stepX = w / (n - 1);
+        int padZeros = n - _count;
+        for (int i = 0; i < n; i++)
+        {
+            double v = i < padZeros ? 0 : _samples[i - padZeros];
+            // Soft sqrt scaling so both moderate browsing and bursts look expressive
+            double norm = Math.Sqrt(Math.Clamp(v / maxVal, 0.0, 1.0));
+            double y = baseY - (norm * usableH);
+            pts[i] = new Point(i * stepX, y);
+        }
+
+        var lineGeo = new PathGeometry();
+        var lineFig = new PathFigure { StartPoint = pts[0], IsClosed = false };
+        var areaGeo = new PathGeometry();
+        var areaFig = new PathFigure { StartPoint = new Point(pts[0].X, baseY), IsClosed = true };
+        areaFig.Segments.Add(new LineSegment(pts[0], false));
+
+        for (int i = 0; i < n - 1; i++)
+        {
+            var p0 = pts[Math.Max(0, i - 1)];
+            var p1 = pts[i];
+            var p2 = pts[i + 1];
+            var p3 = pts[Math.Min(n - 1, i + 2)];
+
+            var cp1 = new Point(p1.X + (p2.X - p0.X) / 6.0, Math.Clamp(p1.Y + (p2.Y - p0.Y) / 6.0, padTop, baseY));
+            var cp2 = new Point(p2.X - (p3.X - p1.X) / 6.0, Math.Clamp(p2.Y - (p3.Y - p1.Y) / 6.0, padTop, baseY));
+
+            lineFig.Segments.Add(new BezierSegment(cp1, cp2, p2, true));
+            areaFig.Segments.Add(new BezierSegment(cp1, cp2, p2, false));
+        }
+        areaFig.Segments.Add(new LineSegment(new Point(w, baseY), false));
+        lineGeo.Figures.Add(lineFig);
+        areaGeo.Figures.Add(areaFig);
+        lineGeo.Freeze();
+        areaGeo.Freeze();
+
+        // Area fill fading downward
+        var fillBrush = new LinearGradientBrush(
+            Color.FromArgb(IsLightTheme ? (byte)70 : (byte)110, AccentColor.R, AccentColor.G, AccentColor.B),
+            Color.FromArgb(0, AccentColor.R, AccentColor.G, AccentColor.B),
+            new Point(0, 0), new Point(0, 1));
+        fillBrush.Freeze();
+        dc.DrawGeometry(fillBrush, null, areaGeo);
+
+        // Soft outer glow stroke
+        var glowPen = new Pen(new SolidColorBrush(Color.FromArgb(65, AccentColor.R, AccentColor.G, AccentColor.B)), 4.5)
+        {
+            StartLineCap = PenLineCap.Round,
+            EndLineCap = PenLineCap.Round,
+            LineJoin = PenLineJoin.Round
+        };
+        glowPen.Freeze();
+        dc.DrawGeometry(null, glowPen, lineGeo);
+
+        // Crisp neon line fading in gently from left
+        var strokeBrush = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0.5),
+            EndPoint = new Point(1, 0.5)
+        };
+        strokeBrush.GradientStops.Add(new GradientStop(Color.FromArgb(30, AccentColor.R, AccentColor.G, AccentColor.B), 0.0));
+        strokeBrush.GradientStops.Add(new GradientStop(AccentColor, 0.25));
+        strokeBrush.GradientStops.Add(new GradientStop(SailaHomeView.Lighter(AccentColor, 0.20f), 1.0));
+        strokeBrush.Freeze();
+
+        var linePen = new Pen(strokeBrush, 2.0)
+        {
+            StartLineCap = PenLineCap.Round,
+            EndLineCap = PenLineCap.Round,
+            LineJoin = PenLineJoin.Round
+        };
+        linePen.Freeze();
+        dc.DrawGeometry(null, linePen, lineGeo);
     }
 }

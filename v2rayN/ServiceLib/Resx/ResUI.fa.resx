@@ -2168,4 +2168,16 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_rule_any" xml:space="preserve">
     <value>همه</value>
   </data>
+  <data name="saila_secure" xml:space="preserve">
+    <value>امن</value>
+  </data>
+  <data name="saila_disconnected" xml:space="preserve">
+    <value>قطع</value>
+  </data>
+  <data name="saila_live_traffic" xml:space="preserve">
+    <value>ترافیک زنده</value>
+  </data>
+  <data name="saila_tap_to_connect" xml:space="preserve">
+    <value>برای اتصال بزنید</value>
+  </data>
 </root>

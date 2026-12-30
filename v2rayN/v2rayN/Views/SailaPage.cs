@@ -44,17 +44,17 @@ public static class SailaEditTheme
         });
         Brush card = look switch
         {
-            "White" => Brushes.White,
-            "Glass" => new SolidColorBrush(Color.FromArgb(32, 255, 255, 255)),
-            "Black" => new SolidColorBrush(Color.FromRgb(0x14, 0x15, 0x19)),
-            _ => new LinearGradientBrush(Color.FromArgb(192, 0x16, 0x20, 0x3E), Color.FromArgb(176, 0x0A, 0x10, 0x22), new Point(0, 0), new Point(0, 1)),
+            "White" => new SolidColorBrush(Color.FromArgb(0xF0, 0xFF, 0xFF, 0xFF)),
+            "Glass" => new SolidColorBrush(Color.FromArgb(0xC4, 0x12, 0x12, 0x1A)),
+            "Black" => new SolidColorBrush(Color.FromRgb(0x10, 0x11, 0x15)),
+            _ => new LinearGradientBrush(Color.FromArgb(0xD6, 0x14, 0x15, 0x21), Color.FromArgb(0xD6, 0x0C, 0x0D, 0x16), new Point(0, 0), new Point(0, 1)),
         };
         Brush border = new SolidColorBrush(look switch
         {
             "White" => Color.FromRgb(0xE2, 0xE7, 0xF0),
-            "Glass" => Color.FromArgb(64, 255, 255, 255),
-            "Black" => Color.FromRgb(0x2A, 0x2C, 0x33),
-            _ => Color.FromArgb(53, 0x82, 0xA0, 0xFF),
+            "Glass" => Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF),
+            "Black" => Color.FromRgb(0x22, 0x24, 0x2C),
+            _ => Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF),
         });
         page.Resources["SailaEditText"] = text;
         page.Resources["SailaEditMuted"] = muted;
