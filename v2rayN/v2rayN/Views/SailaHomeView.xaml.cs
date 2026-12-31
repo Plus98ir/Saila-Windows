@@ -1168,21 +1168,19 @@ public class SailaBackdropControl : FrameworkElement
 
 /// <summary>
 /// Concentric radial dot-matrix halo with soft accent bloom around the glowing connect orb.
-/// Pre-renders the ambient glow and even/odd dot rings into frozen DPI-aware bitmaps and smoothly
-/// counter-rotates them — zero per-frame ellipse tessellation, pauses automatically on minimize/hide.
+/// Pre-renders the ambient glow and unified 9-ring dot matrix into frozen DPI-aware bitmaps
+/// and smoothly rotates them clockwise — crisp radial alignment, zero per-frame ellipse
+/// tessellation, and automatic pause on minimize/hide.
 /// </summary>
 public class SailaOrbControl : FrameworkElement
 {
     private readonly DispatcherTimer _timer;
-    private readonly RotateTransform _evenTransform = new();
-    private readonly RotateTransform _oddTransform = new();
+    private readonly RotateTransform _dotsTransform = new();
     private Window? _hostWindow;
-    private double _angleEven;
-    private double _angleOdd;
+    private double _angle;
 
     private RenderTargetBitmap? _glowBitmap;
-    private RenderTargetBitmap? _evenDotsBitmap;
-    private RenderTargetBitmap? _oddDotsBitmap;
+    private RenderTargetBitmap? _dotsBitmap;
     private double _cacheW;
     private double _cacheH;
     private double _cacheDpiX;
@@ -1216,9 +1214,9 @@ public class SailaOrbControl : FrameworkElement
         };
         _timer.Tick += (_, _) =>
         {
-            double step = _isConnected ? 0.30 : 0.14;
-            _angleEven = (_angleEven + step) % 360.0;
-            _angleOdd = (_angleOdd - step * 0.58 + 360.0) % 360.0;
+            // Smooth 45s/rev connected (0.40° @ 50ms) and ~109s/rev disconnected (0.33° @ 100ms), matching Android
+            double step = _isConnected ? 0.40 : 0.33;
+            _angle = (_angle + step) % 360.0;
             InvalidateVisual();
         };
 
@@ -1305,12 +1303,11 @@ public class SailaOrbControl : FrameworkElement
         glowBmp.Freeze();
         _glowBitmap = glowBmp;
 
-        // 2. Two pre-rendered concentric dot-matrix layers (even & odd rings)
-        _evenDotsBitmap = RenderDotLayer(pxW, pxH, dpi, cx, cy, maxR, evenLayer: true);
-        _oddDotsBitmap = RenderDotLayer(pxW, pxH, dpi, cx, cy, maxR, evenLayer: false);
+        // 2. Single unified pre-rendered concentric dot-matrix layer (all 9 rings)
+        _dotsBitmap = RenderDotLayer(pxW, pxH, dpi, cx, cy, maxR);
     }
 
-    private RenderTargetBitmap RenderDotLayer(int pxW, int pxH, DpiScale dpi, double cx, double cy, double maxR, bool evenLayer)
+    private RenderTargetBitmap RenderDotLayer(int pxW, int pxH, DpiScale dpi, double cx, double cy, double maxR)
     {
         const int rings = 9;
         const int dots = 64;
@@ -1319,8 +1316,6 @@ public class SailaOrbControl : FrameworkElement
         {
             for (int i = 0; i < rings; i++)
             {
-                if ((i % 2 == 0) != evenLayer) continue;
-
                 double t = (double)i / (rings - 1.0);
                 double baseR = maxR * (0.64 + 0.34 * t);
                 double dotRadius = 2.15 - 0.95 * t;
@@ -1364,23 +1359,13 @@ public class SailaOrbControl : FrameworkElement
             dc.DrawImage(_glowBitmap, rect);
         }
 
-        if (_evenDotsBitmap != null)
+        if (_dotsBitmap != null)
         {
-            _evenTransform.CenterX = cx;
-            _evenTransform.CenterY = cy;
-            _evenTransform.Angle = _angleEven;
-            dc.PushTransform(_evenTransform);
-            dc.DrawImage(_evenDotsBitmap, rect);
-            dc.Pop();
-        }
-
-        if (_oddDotsBitmap != null)
-        {
-            _oddTransform.CenterX = cx;
-            _oddTransform.CenterY = cy;
-            _oddTransform.Angle = _angleOdd;
-            dc.PushTransform(_oddTransform);
-            dc.DrawImage(_oddDotsBitmap, rect);
+            _dotsTransform.CenterX = cx;
+            _dotsTransform.CenterY = cy;
+            _dotsTransform.Angle = _angle;
+            dc.PushTransform(_dotsTransform);
+            dc.DrawImage(_dotsBitmap, rect);
             dc.Pop();
         }
     }
