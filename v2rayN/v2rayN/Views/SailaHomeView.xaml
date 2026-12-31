@@ -131,7 +131,7 @@
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center" />
 
-                <!-- Outer soft neon ring (empty sibling so DropShadowEffect never blurs foreground text) -->
+                <!-- Outer soft neon ring (neon glow rendered by SailaOrbControl's cached bloom layer — zero DropShadowEffect cost) -->
                 <Border
                     x:Name="borderOrbOuterRing"
                     Width="196"
@@ -142,11 +142,7 @@
                     BorderThickness="2"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
-                    IsHitTestVisible="False">
-                    <Border.Effect>
-                        <DropShadowEffect x:Name="glowOrbOuter" BlurRadius="26" ShadowDepth="0" Opacity="0.85" Color="#EF4444" />
-                    </Border.Effect>
-                </Border>
+                    IsHitTestVisible="False" />
 
                 <!-- Clickable Inner Glowing Sphere -->
                 <Button
@@ -163,17 +159,13 @@
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Grid>
-                                <!-- Glowing sphere background sibling (effect ONLY on empty background border, NEVER wrapping ContentPresenter) -->
+                                <!-- Glowing sphere background sibling (cached without costly per-frame DropShadowEffect) -->
                                 <Border
                                     x:Name="borderInnerBtn"
                                     CornerRadius="86"
                                     Background="{TemplateBinding Background}"
                                     BorderBrush="{TemplateBinding BorderBrush}"
-                                    BorderThickness="2">
-                                    <Border.Effect>
-                                        <DropShadowEffect x:Name="glowOrbInner" BlurRadius="18" ShadowDepth="0" Opacity="0.7" Color="{DynamicResource SailaAccentColor}" />
-                                    </Border.Effect>
-                                </Border>
+                                    BorderThickness="2" />
                                 <!-- Pixel-sharp un-effected foreground content -->
                                 <ContentPresenter
                                     HorizontalAlignment="Center"

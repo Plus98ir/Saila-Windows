@@ -17,8 +17,7 @@
     MinHeight="600"
     x:TypeArguments="vms:MainWindowViewModel"
     Icon="/Resources/v2rayN.ico"
-    AllowsTransparency="True"
-    Background="Transparent"
+    Background="#07070C"
     ResizeMode="CanResize"
     WindowStyle="None"
     ShowInTaskbar="True"
@@ -87,7 +86,7 @@
             <!-- 1. Saila Flow Shell -->
             <Grid x:Name="panelHome" Visibility="Visible">
                 <!-- Dynamic Backdrop: Nexus / Glass / Black / White + 32px grid + radial glows -->
-                <view:SailaBackdropControl x:Name="backdropControl" />
+                <view:SailaBackdropControl x:Name="backdropControl" IsHitTestVisible="False" />
 
                 <!-- Pages Container (below the 32px drag strip) -->
                 <Grid x:Name="panelPages" Margin="0,32,0,0">
@@ -907,16 +906,18 @@
                     <materialDesign:Snackbar x:Name="MainSnackbar" MessageQueue="{materialDesign:MessageQueue}" />
                 </Grid>
             </DockPanel>
-            <!-- Saila: thin accent line with a soft glow along the window edge (colour set in ApplyThemeStyle) -->
+            <!-- Saila: thin accent line with a soft inner halo along the window edge (no heavy full-window DropShadowEffect) -->
+            <Border
+                x:Name="borderWindowGlowInner"
+                CornerRadius="8"
+                BorderThickness="3"
+                Margin="1"
+                IsHitTestVisible="False" />
             <Border
                 x:Name="borderWindowGlow"
-                CornerRadius="20"
+                CornerRadius="8"
                 BorderThickness="1.2"
-                IsHitTestVisible="False">
-                <Border.Effect>
-                    <DropShadowEffect x:Name="glowWindow" BlurRadius="14" ShadowDepth="0" Opacity="0.7" />
-                </Border.Effect>
-            </Border>
+                IsHitTestVisible="False" />
         </Grid>
     </materialDesign:DialogHost>
 </base:WindowBase>

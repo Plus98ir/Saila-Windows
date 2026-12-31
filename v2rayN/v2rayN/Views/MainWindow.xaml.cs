@@ -1,4 +1,6 @@
+using System.Runtime.InteropServices;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using System.Windows.Media;
 using MaterialDesignThemes.Wpf;
 using v2rayN.Base;
@@ -17,7 +19,7 @@ public partial class MainWindow
         HookDragAnywhere();
         // Saila: resizable; below WideThreshold it becomes the one-page layout.
         MinHeight = Math.Min(MinHeight, SystemParameters.WorkArea.Height);
-        dialogRoot.SizeChanged += (_, _) => RoundCorners();
+        SourceInitialized += (_, _) => ApplyNativeWindowRounding();
         SizeChanged += MainWindow_SizeChanged;
         StateChanged += (_, _) =>
         {
@@ -168,10 +170,8 @@ public partial class MainWindow
             WindowState = WindowState.Minimized;
         }
 
-        if (!_config.GuiItem.EnableHWA)
-        {
-            RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
-        }
+        // Saila: keep WPF's default hardware acceleration (auto-falls back to software on unsupported GPUs).
+        // Upstream v2rayN forced RenderMode.SoftwareOnly here, causing high CPU during Saila's smooth UI animations.
 
         AddHelpMenuItem();
         WindowsManager.Instance.RegisterGlobalHotkey(_config, OnHotkeyHandler, null);
@@ -551,11 +551,31 @@ public partial class MainWindow
         Dispatcher.BeginInvoke(() => _sizing = false, System.Windows.Threading.DispatcherPriority.Background);
     }
 
-    // Saila: 20 px rounded window, like the cards inside. The window is transparent and the content is
-    // clipped here; DWM's own rounding is a fixed 8 px and Windows 11 only.
-    private void RoundCorners()
+    [DllImport("dwmapi.dll", PreserveSig = true)]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+    // Saila: hardware-accelerated window with native Windows 11 DWM rounded corners (avoids
+    // AllowsTransparency software layered-window compositing that caused high CPU during animations).
+    private void ApplyNativeWindowRounding()
     {
-        dialogRoot.Clip = new RectangleGeometry(new Rect(0, 0, dialogRoot.ActualWidth, dialogRoot.ActualHeight), 20, 20);
+        bool isWin11 = Environment.OSVersion.Version.Build >= 22000;
+        var corner = new CornerRadius(isWin11 ? 8 : 0);
+        borderWindowGlow.CornerRadius = corner;
+        borderWindowGlowInner.CornerRadius = corner;
+        if (!isWin11) return;
+        try
+        {
+            var hwnd = new WindowInteropHelper(this).Handle;
+            if (hwnd != IntPtr.Zero)
+            {
+                const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+                int preference = 2; // DWMWCP_ROUND
+                DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref preference, sizeof(int));
+            }
+        }
+        catch
+        {
+        }
     }
 
     // Saila (Sadeq 2026-12-03): the window moves when dragged anywhere on the Saila pages, not only by the
@@ -646,6 +666,7 @@ public partial class MainWindow
         accentBrush.Freeze();
 
         borderWindowGlow.BorderBrush = new SolidColorBrush(Color.FromArgb(0xB0, accentColor.R, accentColor.G, accentColor.B));
+        borderWindowGlowInner.BorderBrush = new SolidColorBrush(Color.FromArgb(0x28, accentColor.R, accentColor.G, accentColor.B));
         // Brushes of the Saila popups (more menu, update dialog); in Application resources so the
         // ContextMenu, which is not in the window's tree, finds them too.
         var res = Application.Current.Resources;
@@ -657,11 +678,17 @@ public partial class MainWindow
         res["SailaPopupBorder"] = new SolidColorBrush(Color.FromArgb(0x66, accentColor.R, accentColor.G, accentColor.B));
         res["SailaPopupFg"] = new SolidColorBrush(whiteLook ? Color.FromRgb(0x0F, 0x17, 0x2A) : Colors.White);
         res["SailaPopupFg2"] = new SolidColorBrush(whiteLook ? Color.FromRgb(0x47, 0x55, 0x69) : Color.FromRgb(0x94, 0xA3, 0xB8));
-        glowWindow.Color = accentColor;
 
         backdropControl.Look = look;
         backdropControl.AccentColor = accentColor;
         backdropControl.InvalidateVisual();
+
+        Background = look switch
+        {
+            "White" => new SolidColorBrush(Color.FromRgb(0xF5, 0xF7, 0xFB)),
+            "Black" => Brushes.Black,
+            _ => new SolidColorBrush(Color.FromRgb(0x07, 0x07, 0x0C)),
+        };
 
         Brush navBg;
         Brush navBorder;
