@@ -1584,9 +1584,10 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}" />
                         <materialDesign:PopupBox
- Foreground="{DynamicResource SailaEditText}"
+                            Foreground="{DynamicResource SailaEditText}"
                             HorizontalAlignment="Left"
                             VerticalAlignment="Center"
+                            PlacementMode="TopAndAlignRightEdges"
                             StaysOpen="True"
                             Style="{StaticResource SailaPopupBox}">
                             <StackPanel>
