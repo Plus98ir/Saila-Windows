@@ -273,11 +273,11 @@ public partial class CoreConfigV2rayService
 
         if (dnsServerDomains.Count > 0)
         {
-            AddDnsServers(bootstrapDNSAddress, dnsServerDomains);
+            AddDnsServers(bootstrapDNSAddress, dnsServerDomains, true);
         }
         if (context.ProtectDomainList.Count > 0)
         {
-            AddDnsServers(directDNSAddress, context.ProtectDomainList, true);
+            AddDnsServers(bootstrapDNSAddress, context.ProtectDomainList, true);
         }
 
         if (simpleDNSItem.FakeIP == true)
@@ -401,6 +401,100 @@ public partial class CoreConfigV2rayService
                     new JsonSerializerOptions { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull });
                 dnsItem.servers.Add(dnsServerNode);
             }
+        }
+    }
+
+    /// <summary>
+    /// Attaches BootstrapDNS to speedtest/RealPing Xray configs and routes its queries
+    /// directly via a dedicated freedom outbound so domain-based servers resolve reliably
+    /// instead of falling back to Windows system DNS or TUN FakeDNS.
+    /// </summary>
+    private void GenSpeedtestDns()
+    {
+        try
+        {
+            var simpleDnsItem = context.SimpleDnsItem;
+            var defaultAddr = Global.DomainPureIPDNSAddress.First();
+            var bootstrapAddresses = (Utils.String2List(simpleDnsItem?.BootstrapDNS) ?? [])
+                .Select(addr => addr.Trim())
+                .Where(addr => !string.IsNullOrEmpty(addr))
+                .Select(addr => addr.StartsWith("dhcp", StringComparison.OrdinalIgnoreCase) ? "localhost" : addr)
+                .Distinct()
+                .ToList();
+            if (bootstrapAddresses.Count == 0)
+            {
+                bootstrapAddresses.Add(defaultAddr);
+            }
+
+            const string speedtestDnsTag = "speedtest-dns";
+            var dnsItem = new Dns4Ray
+            {
+                tag = speedtestDnsTag,
+                servers = [],
+            };
+
+            foreach (var dnsAddress in bootstrapAddresses)
+            {
+                var (domain, scheme, port, _) = Utils.ParseUrl(dnsAddress);
+                var domainFinal = dnsAddress;
+                int? portFinal = null;
+                if (scheme.IsNullOrEmpty() || scheme.StartsWith("udp", StringComparison.OrdinalIgnoreCase))
+                {
+                    domainFinal = domain;
+                    portFinal = port > 0 ? port : null;
+                }
+                else if (scheme.StartsWith("tcp", StringComparison.OrdinalIgnoreCase))
+                {
+                    domainFinal = scheme + "://" + domain;
+                    portFinal = port > 0 ? port : null;
+                }
+
+                if (portFinal.HasValue)
+                {
+                    var node = JsonUtils.SerializeToNode(new DnsServer4Ray
+                    {
+                        address = domainFinal,
+                        port = portFinal,
+                    }, new JsonSerializerOptions { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull });
+                    if (node != null)
+                    {
+                        dnsItem.servers.Add(node);
+                    }
+                }
+                else
+                {
+                    dnsItem.servers.Add(domainFinal);
+                }
+            }
+
+            FillDnsHosts(dnsItem);
+
+            if (simpleDnsItem?.BlockAAAAQuery == true)
+            {
+                dnsItem.queryStrategy = "UseIPv4";
+            }
+
+            _coreConfig.dns = dnsItem;
+
+            if (_coreConfig.outbounds.All(o => o.tag != Global.DirectTag))
+            {
+                _coreConfig.outbounds.Add(new Outbounds4Ray
+                {
+                    tag = Global.DirectTag,
+                    protocol = "freedom",
+                });
+            }
+
+            _coreConfig.routing.rules.Insert(0, new RulesItem4Ray
+            {
+                type = "field",
+                inboundTag = [speedtestDnsTag],
+                outboundTag = Global.DirectTag,
+            });
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(_tag, ex);
         }
     }
 

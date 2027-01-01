@@ -493,6 +493,9 @@ public class Global
 
     public static readonly List<string> DomainPureIPDNSAddress =
     [
+        "1.1.1.1",
+        "8.8.8.8",
+        "9.9.9.9",
         "119.29.29.29",
         "223.5.5.5",
         "localhost"

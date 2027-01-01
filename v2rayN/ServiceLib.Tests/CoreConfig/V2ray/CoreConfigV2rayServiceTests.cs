@@ -788,5 +788,48 @@ public class CoreConfigV2rayServiceTests
         var fakednsWithPrivate = dnsObjects.Any(s =>
             s.address == "fakedns" && s.domains?.Contains("geosite:private") == true);
         await fakednsWithPrivate.Should().BeFalse();
+
+        // When FakeIP is enabled in TUN mode, xray/self processes must NOT have port 53 hijacked into
+        // FakeDNS (otherwise RealPing speedtest xray resolves domain servers to 198.18.x.x FakeIPs).
+        var hijacksXrayDns = cfg.routing.rules.Any(r =>
+            r.port == "53"
+            && r.outboundTag == Global.DnsOutboundTag
+            && r.process != null
+            && r.process.Count > 0);
+        await hijacksXrayDns.Should().BeFalse();
+    }
+
+    [Test]
+    public async Task GenerateClientSpeedtestConfig_ShouldAttachBootstrapDnsAndDirectRoutingRule()
+    {
+        var config = CoreConfigTestFactory.CreateConfigWithBootstrapDNS(ECoreType.Xray, "1.1.1.1,8.8.8.8");
+        CoreConfigTestFactory.BindAppManagerConfig(config);
+
+        var node = CoreConfigTestFactory.CreateVmessNode(ECoreType.Xray, "n-domain", "domain-server");
+        node.Address = "mirror.assetdepot.org";
+        var context = CoreConfigTestFactory.CreateContext(config, node, ECoreType.Xray);
+        context.AllProxiesMap[node.IndexId] = node;
+
+        var selecteds = new List<ServerTestItem>
+        {
+            new() { IndexId = node.IndexId, Address = node.Address, Port = node.Port, ConfigType = node.ConfigType }
+        };
+
+        var result = new CoreConfigV2rayService(context).GenerateClientSpeedtestConfig(selecteds);
+
+        await result.Success.Should().BeTrue();
+        var cfg = JsonUtils.Deserialize<V2rayConfig>(result.Data!.ToString())!;
+        await cfg.dns.Should().NotBeNull();
+        var dns = JsonUtils.Deserialize<Dns4Ray>(JsonUtils.Serialize(cfg.dns))!;
+        await dns.tag.Should().BeEqualTo("speedtest-dns");
+        var servers = dns.servers.Select(s => s?.ToString() ?? string.Empty).ToList();
+        await servers.Should().Contain("1.1.1.1");
+        await servers.Should().Contain("8.8.8.8");
+
+        await cfg.outbounds.Should().Contain(o => o.tag == Global.DirectTag && o.protocol == "freedom");
+        var hasDirectDnsRule = cfg.routing.rules.Any(r =>
+            r.inboundTag?.Contains("speedtest-dns") == true
+            && r.outboundTag == Global.DirectTag);
+        await hasDirectDnsRule.Should().BeTrue();
     }
 }

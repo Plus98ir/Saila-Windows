@@ -6100,5 +6100,20 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("saila_tap_to_connect", resourceCulture) ?? "Tap to connect";
             }
         }
+        public static string saila_bootstrap_dns {
+            get {
+                return ResourceManager.GetString("saila_bootstrap_dns", resourceCulture) ?? "Bootstrap DNS";
+            }
+        }
+        public static string saila_bootstrap_dns_hint {
+            get {
+                return ResourceManager.GetString("saila_bootstrap_dns_hint", resourceCulture) ?? "Resolves server domains when connecting and pinging configs";
+            }
+        }
+        public static string saila_bootstrap_dns_custom_hint {
+            get {
+                return ResourceManager.GetString("saila_bootstrap_dns_custom_hint", resourceCulture) ?? "e.g. 1.1.1.1 or https://1.1.1.1/dns-query";
+            }
+        }
     }
 }

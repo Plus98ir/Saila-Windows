@@ -117,6 +117,9 @@ public partial class SailaSettingsView : UserControl
         // Fake DNS
         togFakeDns.IsChecked = _config.SimpleDNSItem.FakeIP == true;
 
+        // Bootstrap DNS
+        LoadBootstrapDnsUI();
+
         // Auto Run
         togAutoRun.IsChecked = _config.GuiItem.AutoRun;
 
@@ -274,6 +277,93 @@ public partial class SailaSettingsView : UserControl
         {
             _config.SimpleDNSItem.FakeIPRange = Global.FakeIPRanges.First();
         }
+        await ConfigHandler.SaveConfig(_config);
+        if (Application.Current.MainWindow is MainWindow { ViewModel: { } vm })
+        {
+            await vm.Reload();
+        }
+    }
+
+    private void LoadBootstrapDnsUI()
+    {
+        var current = (_config.SimpleDNSItem.BootstrapDNS ?? Global.DomainPureIPDNSAddress.First()).Trim();
+        ComboBoxItem? matched = null;
+        ComboBoxItem? customItem = null;
+        foreach (var obj in cmbBootstrapDns.Items)
+        {
+            if (obj is ComboBoxItem cbi && cbi.Tag is string tag)
+            {
+                if (string.Equals(tag, "Custom", StringComparison.Ordinal))
+                {
+                    customItem = cbi;
+                }
+                else if (string.Equals(tag, current, StringComparison.OrdinalIgnoreCase))
+                {
+                    matched = cbi;
+                }
+            }
+        }
+        if (matched != null)
+        {
+            cmbBootstrapDns.SelectedItem = matched;
+            txtCustomBootstrapDns.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            cmbBootstrapDns.SelectedItem = customItem;
+            txtCustomBootstrapDns.Text = current;
+            txtCustomBootstrapDns.Visibility = Visibility.Visible;
+        }
+    }
+
+    private async void CmbBootstrapDns_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_initializing)
+        {
+            return;
+        }
+        if (cmbBootstrapDns.SelectedItem is ComboBoxItem item && item.Tag is string tag)
+        {
+            if (string.Equals(tag, "Custom", StringComparison.Ordinal))
+            {
+                txtCustomBootstrapDns.Text = (_config.SimpleDNSItem.BootstrapDNS ?? string.Empty).Trim();
+                txtCustomBootstrapDns.Visibility = Visibility.Visible;
+                txtCustomBootstrapDns.Focus();
+                return;
+            }
+            txtCustomBootstrapDns.Visibility = Visibility.Collapsed;
+            await SaveBootstrapDnsAsync(tag);
+        }
+    }
+
+    private void TxtCustomBootstrapDns_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Enter)
+        {
+            _ = SaveBootstrapDnsAsync(txtCustomBootstrapDns.Text.Trim());
+        }
+    }
+
+    private void TxtCustomBootstrapDns_LostFocus(object sender, RoutedEventArgs e)
+    {
+        if (_initializing || txtCustomBootstrapDns.Visibility != Visibility.Visible)
+        {
+            return;
+        }
+        _ = SaveBootstrapDnsAsync(txtCustomBootstrapDns.Text.Trim());
+    }
+
+    private async Task SaveBootstrapDnsAsync(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            value = Global.DomainPureIPDNSAddress.First();
+        }
+        if (string.Equals(_config.SimpleDNSItem.BootstrapDNS?.Trim(), value, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+        _config.SimpleDNSItem.BootstrapDNS = value;
         await ConfigHandler.SaveConfig(_config);
         if (Application.Current.MainWindow is MainWindow { ViewModel: { } vm })
         {
@@ -715,6 +805,8 @@ public partial class SailaSettingsView : UserControl
         iconCustomRulesChev.Foreground = textSecondary;
         txtFakeDnsLabel.Foreground = textPrimary;
         txtFakeDnsHint.Foreground = textSecondary;
+        txtBootstrapDnsLabel.Foreground = textPrimary;
+        txtBootstrapDnsHint.Foreground = textSecondary;
         txtAutoRunLabel.Foreground = textPrimary;
         txtShowAllLabel.Foreground = textPrimary;
         txtShowAllHint.Foreground = textSecondary;
@@ -737,17 +829,22 @@ public partial class SailaSettingsView : UserControl
         borderLookContainer.Background = containerBg;
 
         cmbRouting.Foreground = textPrimary;
+        cmbBootstrapDns.Foreground = textPrimary;
         cmbLanguage.Foreground = textPrimary;
         cmbUserAgent.Foreground = textPrimary;
 
         txtCustomUA.Foreground = textPrimary;
+        txtCustomBootstrapDns.Foreground = textPrimary;
+        txtCustomBootstrapDns.CaretBrush = textPrimary;
         if (look == "White")
         {
             txtCustomUA.Background = new SolidColorBrush(Color.FromRgb(0xF8, 0xFA, 0xFC));
+            txtCustomBootstrapDns.Background = new SolidColorBrush(Color.FromRgb(0xF8, 0xFA, 0xFC));
         }
         else
         {
             txtCustomUA.Background = new SolidColorBrush(Color.FromArgb(20, 255, 255, 255));
+            txtCustomBootstrapDns.Background = new SolidColorBrush(Color.FromArgb(20, 255, 255, 255));
         }
 
         txtCheckUpdate.Foreground = textPrimary;
@@ -757,6 +854,7 @@ public partial class SailaSettingsView : UserControl
 
         sep1.Background = sepBrush;
         sepFakeDns.Background = sepBrush;
+        sepBootstrapDns.Background = sepBrush;
         sep2.Background = sepBrush;
         sepAutoSwitch.Background = sepBrush;
         sepAutoRouting.Background = sepBrush;

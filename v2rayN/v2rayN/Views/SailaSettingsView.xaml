@@ -225,6 +225,48 @@
                             Unchecked="TogFakeDns_Changed" />
                     </Grid>
 
+                    <Separator x:Name="sepBootstrapDns" Background="#20FFFFFF" Margin="0,0,0,12" />
+
+                    <!-- Bootstrap DNS -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="170" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock x:Name="txtBootstrapDnsLabel" Text="{x:Static resx:ResUI.saila_bootstrap_dns}" FontSize="13" Foreground="#FFFFFF" />
+                            <TextBlock x:Name="txtBootstrapDnsHint" Text="{x:Static resx:ResUI.saila_bootstrap_dns_hint}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,2,8,0" />
+                        </StackPanel>
+                        <ComboBox
+                            Grid.Column="1"
+                            x:Name="cmbBootstrapDns"
+                            FontSize="12"
+                            Foreground="#FFFFFF"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource SailaComboBoxStyle}"
+                            SelectionChanged="CmbBootstrapDns_SelectionChanged">
+                            <ComboBoxItem Content="1.1.1.1 (Cloudflare)" Tag="1.1.1.1" />
+                            <ComboBoxItem Content="8.8.8.8 (Google)" Tag="8.8.8.8" />
+                            <ComboBoxItem Content="9.9.9.9 (Quad9)" Tag="9.9.9.9" />
+                            <ComboBoxItem Content="78.157.42.100 (Electro)" Tag="78.157.42.100" />
+                            <ComboBoxItem Content="178.22.122.100 (Shecan)" Tag="178.22.122.100" />
+                            <ComboBoxItem Content="119.29.29.29 (DNSPod)" Tag="119.29.29.29" />
+                            <ComboBoxItem Content="223.5.5.5 (AliDNS)" Tag="223.5.5.5" />
+                            <ComboBoxItem Content="localhost (System)" Tag="localhost" />
+                            <ComboBoxItem Content="Custom" Tag="Custom" />
+                        </ComboBox>
+                    </Grid>
+
+                    <TextBox
+                        x:Name="txtCustomBootstrapDns"
+                        Margin="0,0,0,14"
+                        FontSize="12"
+                        Foreground="#FFFFFF"
+                        Visibility="Collapsed"
+                        KeyDown="TxtCustomBootstrapDns_KeyDown"
+                        LostFocus="TxtCustomBootstrapDns_LostFocus"
+                        materialDesign:HintAssist.Hint="{x:Static resx:ResUI.saila_bootstrap_dns_custom_hint}" />
+
                     <Separator x:Name="sep2" Background="#20FFFFFF" Margin="0,0,0,12" />
 
                     <!-- Start with Windows -->

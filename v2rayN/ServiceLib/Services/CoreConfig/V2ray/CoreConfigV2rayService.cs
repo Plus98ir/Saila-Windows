@@ -202,6 +202,8 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
                 _coreConfig.routing.rules.Add(rule);
             }
 
+            GenSpeedtestDns();
+
             if (_config.CoreBasicItem.EnableFragment)
             {
                 ApplyOutboundFragment();
@@ -277,6 +279,8 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
             });
 
             _coreConfig.routing.rules.Add(BuildFinalRule());
+
+            GenSpeedtestDns();
 
             if (_config.CoreBasicItem.EnableFragment)
             {

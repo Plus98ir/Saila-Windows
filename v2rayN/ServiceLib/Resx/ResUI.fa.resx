@@ -2180,4 +2180,13 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_tap_to_connect" xml:space="preserve">
     <value>برای اتصال بزنید</value>
   </data>
+  <data name="saila_bootstrap_dns" xml:space="preserve">
+    <value>DNS اولیه (Bootstrap)</value>
+  </data>
+  <data name="saila_bootstrap_dns_hint" xml:space="preserve">
+    <value>برای تبدیل دامنه سرورها هنگام اتصال و تست پینگ</value>
+  </data>
+  <data name="saila_bootstrap_dns_custom_hint" xml:space="preserve">
+    <value>مثلاً 1.1.1.1 یا https://1.1.1.1/dns-query</value>
+  </data>
 </root>

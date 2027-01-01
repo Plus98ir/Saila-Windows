@@ -16,12 +16,18 @@ public partial class CoreConfigV2rayService
                 var lstDirectExe = BuildRoutingDirectExe();
                 if (lstDirectExe.Count > 0)
                 {
-                    _coreConfig.routing.rules.Add(new()
+                    // Saila: when FakeIP is enabled, do not hijack xray/self port 53 into FakeDNS —
+                    // otherwise RealPing's speedtest xray resolves domain-based servers to 198.18.x.x
+                    // FakeIPs and fails to ping them. Let xray/self reach BootstrapDNS directly.
+                    if (_config.SimpleDNSItem.FakeIP != true)
                     {
-                        port = "53",
-                        process = lstDirectExe,
-                        outboundTag = Global.DnsOutboundTag,
-                    });
+                        _coreConfig.routing.rules.Add(new()
+                        {
+                            port = "53",
+                            process = lstDirectExe,
+                            outboundTag = Global.DnsOutboundTag,
+                        });
+                    }
                     _coreConfig.routing.rules.Add(new()
                     {
                         process = lstDirectExe,

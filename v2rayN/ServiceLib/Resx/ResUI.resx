@@ -2312,4 +2312,13 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="saila_tap_to_connect" xml:space="preserve">
     <value>Tap to connect</value>
   </data>
+  <data name="saila_bootstrap_dns" xml:space="preserve">
+    <value>Bootstrap DNS</value>
+  </data>
+  <data name="saila_bootstrap_dns_hint" xml:space="preserve">
+    <value>Resolves server domains when connecting and pinging configs</value>
+  </data>
+  <data name="saila_bootstrap_dns_custom_hint" xml:space="preserve">
+    <value>e.g. 1.1.1.1 or https://1.1.1.1/dns-query</value>
+  </data>
 </root>
