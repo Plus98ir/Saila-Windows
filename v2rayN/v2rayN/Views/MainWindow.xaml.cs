@@ -368,6 +368,23 @@ public partial class MainWindow
     private TaskCompletionSource<bool>? _editResult;
     private SailaPage _pageBeforeEdit = SailaPage.Servers;
 
+    private double HomeColumnWidth()
+    {
+        var narrow = _config.UiItem.SailaNarrowWidth;
+        return Math.Clamp(narrow > 0 ? narrow : 440, 440, 520);
+    }
+
+    private void UpdateDockGeometry(bool wide)
+    {
+        var colW = wide ? HomeColumnWidth() : Math.Max(440, ActualWidth > 0 ? ActualWidth : HomeColumnWidth());
+        var dockW = Math.Clamp(colW - 36, 360, 432);
+        cardNav.Width = dockW;
+        cardNav.HorizontalAlignment = wide ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+        cardNav.Margin = wide
+            ? new Thickness((colW - dockW) / 2.0, 0, 0, 14)
+            : new Thickness(0, 0, 0, 14);
+    }
+
     public bool IsWide => _isWide;
 
     public void NavigateTo(SailaPage page)
@@ -388,7 +405,7 @@ public partial class MainWindow
         var showHome = _isWide || page == SailaPage.Home;
         viewHome.Visibility = showHome ? Visibility.Visible : Visibility.Collapsed;
         panelRight.Visibility = page != SailaPage.Home ? Visibility.Visible : Visibility.Collapsed;
-        colHome.Width = _isWide ? new GridLength(480) : showHome ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        colHome.Width = _isWide ? new GridLength(HomeColumnWidth()) : showHome ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
         colPane.Width = showHome && !_isWide ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
         viewServers.Visibility = page == SailaPage.Servers ? Visibility.Visible : Visibility.Collapsed;
         viewAdd.Visibility = page == SailaPage.Add ? Visibility.Visible : Visibility.Collapsed;
@@ -489,6 +506,7 @@ public partial class MainWindow
         else
         {
             ui.SailaNarrowWidth = (int)e.NewSize.Width;
+            UpdateDockGeometry(false);
         }
         ui.SailaWindowHeight = (int)e.NewSize.Height;
         _saveSizeTimer.Stop();
@@ -505,9 +523,8 @@ public partial class MainWindow
         _config.UiItem.SailaPaneOpen = wide;
         iconWinPane.Kind = wide ? PackIconKind.ArrowCollapseHorizontal : PackIconKind.ArrowExpandHorizontal;
         btnWinPane.ToolTip = wide ? "Close the side panel" : "Open the side panel";
-        // Keep the dock centered under the 480px Home column in wide mode (480 - 432) / 2 = 24
-        cardNav.HorizontalAlignment = wide ? HorizontalAlignment.Left : HorizontalAlignment.Center;
-        cardNav.Margin = wide ? new Thickness(24, 0, 0, 14) : new Thickness(0, 0, 0, 14);
+        // Keep the dock centered under the Home column at the exact compact dashboard width (no stretch on toggle)
+        UpdateDockGeometry(wide);
         paneDivider.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
         viewServers.SetWide(wide);
         viewAdd.SetWide(wide);
